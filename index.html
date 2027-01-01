@@ -431,11 +431,10 @@
     </div>
 
     <div class="controls">
-      <button class="btn-primary hidden" id="sensorBtn" type="button">スマホ振りを有効にする</button>
-      <button class="btn-secondary" id="drawBtn" type="button">振れない場合はボタンで引く</button>
+      <button class="btn-primary" id="drawBtn" type="button">おみくじを振る</button>
     </div>
 
-    <p class="status-text" id="statusText">待機中: スマホを振ってお引きください。</p>
+    <p class="status-text" id="statusText">ボタンを押しておみくじを始めましょう。</p>
 
     <section class="result-card" id="resultCard" aria-live="polite">
       <div class="result-header">
@@ -546,7 +545,6 @@
     const boxWrapper = document.getElementById("boxWrapper");
     const stick = document.getElementById("stick");
     const drawBtn = document.getElementById("drawBtn");
-    const sensorBtn = document.getElementById("sensorBtn");
     const statusText = document.getElementById("statusText");
     const resultCard = document.getElementById("resultCard");
     const fortuneRank = document.getElementById("fortuneRank");
@@ -565,6 +563,8 @@
     let lastShakeTime = 0;
     let lastAcc = null;
     let transformTimer = null;
+    let needsPermission = false;
+    let sensorReady = false;
 
     function pickFortune() {
       const idx = Math.floor(Math.random() * FORTUNES.length);
@@ -627,13 +627,11 @@
             uniPhotoWrap.classList.add("visible");
             isDrawing = false;
             drawBtn.disabled = false;
-            drawBtn.textContent = isMobileDevice()
-              ? "もう一度振る（ボタンでも可）"
-              : "もう一度引く";
+            drawBtn.textContent = sensorReady ? "もう一度振る（タップでも可）" : "もう一度振る";
             boxWrapper.classList.add("idle");
-            statusText.textContent = isMobileDevice()
-              ? "スマホを振るともう一度引けます。"
-              : "ボタンでもう一度引けます。";
+            statusText.textContent = sensorReady
+              ? "スマホをフリフリすると、もう一度引けます。"
+              : "ボタンを押すともう一度引けます。";
           }, 300);
         }, 1400);
       }, 950);
@@ -685,49 +683,59 @@
 
     function initShakeSensor() {
       const mobile = isMobileDevice();
+      drawBtn.className = "btn-primary";
+      drawBtn.textContent = "おみくじを振る";
 
       if (!mobile || typeof DeviceMotionEvent === "undefined") {
-        // PC版・センサー非対応端末ではスマホ振りを求めずクリック操作にする
+        // PC版・センサー非対応端末ではクリック操作のみ
         subtitleText.textContent = "下のボタンを押してお引きください";
         statusText.textContent = "PC版: クリックするとおみくじ箱を振ります。";
-        drawBtn.className = "btn-primary";
-        drawBtn.textContent = "おみくじを振る";
         return;
       }
 
-      // スマホ版は「振る」をデフォルトの操作にする
-      subtitleText.textContent = "スマホを振ってお引きください";
-      drawBtn.className = "btn-secondary";
-      drawBtn.textContent = "振れない場合はボタンで引く";
+      // スマホ版: ボタン1つから振り待ち受けへつなぐ
+      subtitleText.textContent = "ボタンを押してから、スマホをフリフリ";
 
       if (typeof DeviceMotionEvent.requestPermission === "function") {
-        // iOS 13+ はユーザーのタップ操作で許可を求める必要があるため、最優先ボタンとして表示
-        sensorBtn.classList.remove("hidden");
-        sensorBtn.className = "btn-primary";
-        sensorBtn.textContent = "スマホ振りを有効にする";
-        statusText.textContent = "最初に「スマホ振りを有効にする」を押してください。";
-        sensorBtn.addEventListener("click", async () => {
-          try {
-            const state = await DeviceMotionEvent.requestPermission();
-            if (state === "granted") {
-              window.addEventListener("devicemotion", handleMotion, true);
-              sensorBtn.classList.add("hidden");
-              statusText.textContent = "準備完了: スマホを振ってお引きください。";
-            } else {
-              statusText.textContent = "センサーが許可されませんでした。下のボタンでお引きください。";
-            }
-          } catch (err) {
-            statusText.textContent = "センサーの許可に失敗しました。下のボタンでお引きください。";
-          }
-        });
+        // iOS 13+: 赤ボタン1回目のタップで許可を求める
+        needsPermission = true;
+        statusText.textContent = "「おみくじを振る」を押して、スマホ振りを有効にしてください。";
       } else {
-        // Android などは初期状態でそのまま振り待ち受けを有効化
+        // Android など: 開いた時点から振り待ち受けを有効化
         window.addEventListener("devicemotion", handleMotion, true);
-        statusText.textContent = "準備完了: スマホを振ってお引きください。";
+        sensorReady = true;
+        subtitleText.textContent = "スマホをフリフリしてお引きください";
+        statusText.textContent = "準備完了: スマホを振るか、下のボタンを押してください。";
       }
     }
 
-    drawBtn.addEventListener("click", () => drawOmikuji("button"));
+    async function onMainButtonClick() {
+      if (isDrawing) return;
+
+      if (needsPermission && !sensorReady) {
+        try {
+          const state = await DeviceMotionEvent.requestPermission();
+          needsPermission = false;
+          if (state === "granted") {
+            window.addEventListener("devicemotion", handleMotion, true);
+            sensorReady = true;
+            subtitleText.textContent = "スマホをフリフリしてお引きください";
+            statusText.textContent = "準備完了: スマホを上下にフリフリしてください。";
+            drawBtn.textContent = "タップで引く（振れない場合）";
+            return;
+          } else {
+            statusText.textContent = "センサー未許可のため、ボタンでおみくじを引きます。";
+          }
+        } catch (err) {
+          needsPermission = false;
+          statusText.textContent = "センサーを利用できないため、ボタンでおみくじを引きます。";
+        }
+      }
+
+      drawOmikuji("button");
+    }
+
+    drawBtn.addEventListener("click", onMainButtonClick);
     initShakeSensor();
   </script>
 </body>
