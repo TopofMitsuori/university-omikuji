@@ -363,13 +363,131 @@
       color: var(--ink);
     }
 
-    /* オチ（未年 -> めぇ -> 名大） */
+    /* オチ（未年 -> めぇ -> 名大）最初は隠して普通のおみくじに見せる */
     .university-reveal {
+      display: none;
       margin-top: 12px;
       padding: 14px 12px 12px;
       border: 2px solid var(--gold);
       background: linear-gradient(180deg, #fffaf0, #f7ecd2);
       border-radius: 4px;
+      animation: revealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .university-reveal.visible {
+      display: block;
+    }
+
+    @keyframes revealPop {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* 羊の大群スタンプード（全画面オーバーレイ） */
+    .sheep-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+      display: none;
+      background: rgba(248, 243, 230, 0);
+      transition: background 0.35s ease;
+    }
+
+    .sheep-overlay.active {
+      display: block;
+      background: rgba(248, 243, 230, 0.42);
+    }
+
+    .sheep-runner {
+      position: absolute;
+      left: 105vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+      animation: sheepCross var(--dur, 2.2s) linear var(--delay, 0s) forwards;
+    }
+
+    @keyframes sheepCross {
+      0% { transform: translateX(0) translateY(0); }
+      12% { transform: translateX(-18vw) translateY(-10px); }
+      25% { transform: translateX(-36vw) translateY(0); }
+      37% { transform: translateX(-54vw) translateY(-12px); }
+      50% { transform: translateX(-72vw) translateY(0); }
+      62% { transform: translateX(-90vw) translateY(-10px); }
+      75% { transform: translateX(-108vw) translateY(0); }
+      87% { transform: translateX(-126vw) translateY(-8px); }
+      100% { transform: translateX(-145vw) translateY(0); }
+    }
+
+    .sheep-bubble {
+      background: #fffdf7;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      font-weight: bold;
+      font-size: 0.95rem;
+      padding: 2px 10px;
+      border-radius: 14px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(43, 38, 35, 0.16);
+      letter-spacing: 0.06em;
+    }
+
+    .sheep-bubble.accent {
+      background: var(--vermilion);
+      border-color: var(--vermilion-dark);
+      color: #fffdf7;
+      font-size: 1.05rem;
+    }
+
+    .sheep-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 6px rgba(43, 38, 35, 0.18));
+    }
+
+    .stampede-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      text-align: center;
+      background: rgba(255, 253, 247, 0.94);
+      border: 4px solid var(--vermilion);
+      padding: 16px 28px;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(43, 38, 35, 0.28);
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 90vw;
+    }
+
+    .stampede-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .stampede-banner-text {
+      margin: 0;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--vermilion);
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+    }
+
+    .stampede-banner-sub {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--ink);
+      letter-spacing: 0.08em;
     }
 
     .bridge-text {
@@ -551,11 +669,11 @@
         </tbody>
       </table>
 
-      <div class="university-reveal">
+      <div class="university-reveal" id="universityReveal">
         <p class="bridge-text" id="bridgeText"></p>
         <div class="uni-name-wrap">
-          <div class="uni-name" id="uniName">めぇー、めぇー、</div>
-          <div class="uni-sub" id="uniSub"></div>
+          <div class="uni-name final" id="uniName">めー、めー、めー、名大！</div>
+          <div class="uni-sub" id="uniSub">あなたにおすすめの大学は名大（名古屋大学）</div>
         </div>
         <div class="uni-photo-wrap" id="uniPhotoWrap">
           <img class="uni-photo" id="uniPhoto" src="nagoya-univ.jpg" alt="名古屋大学 東山キャンパス 豊田講堂">
@@ -573,6 +691,9 @@
           <button class="btn-secondary" id="downloadImgBtn" type="button">画像を保存</button>
           <a class="btn-secondary btn-link" id="openXLink" href="#" target="_blank" rel="noopener noreferrer">Xの投稿画面を開く</a>
         </div>
+        <div class="share-sub-actions">
+          <button class="btn-secondary" id="replaySheepBtn" type="button">羊をもう一度走らせる</button>
+        </div>
         <p class="share-note" id="shareNote">おみくじ結果を画像にして共有できます。</p>
         <div class="preview-wrap" id="previewWrap">
           <img class="share-preview-img" id="sharePreviewImg" alt="共有用おみくじ画像プレビュー">
@@ -581,6 +702,13 @@
 
       <p class="history-note" id="historyNote"></p>
     </section>
+  </div>
+
+  <!-- 羊の大群オーバーレイ -->
+  <div class="sheep-overlay" id="sheepOverlay" aria-hidden="true"></div>
+  <div class="stampede-banner" id="stampedeBanner" aria-hidden="true">
+    <p class="stampede-banner-text" id="stampedeBannerText"></p>
+    <p class="stampede-banner-sub" id="stampedeBannerSub"></p>
   </div>
 
   <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
@@ -1022,15 +1150,22 @@
     const fLove = document.getElementById("fLove");
     const fHealth = document.getElementById("fHealth");
 
+    const universityReveal = document.getElementById("universityReveal");
     const bridgeText = document.getElementById("bridgeText");
     const uniName = document.getElementById("uniName");
     const uniSub = document.getElementById("uniSub");
     const uniPhotoWrap = document.getElementById("uniPhotoWrap");
     const uniPhoto = document.getElementById("uniPhoto");
 
+    const sheepOverlay = document.getElementById("sheepOverlay");
+    const stampedeBanner = document.getElementById("stampedeBanner");
+    const stampedeBannerText = document.getElementById("stampedeBannerText");
+    const stampedeBannerSub = document.getElementById("stampedeBannerSub");
+
     const shareSection = document.getElementById("shareSection");
     const shareXBtn = document.getElementById("shareXBtn");
     const downloadImgBtn = document.getElementById("downloadImgBtn");
+    const replaySheepBtn = document.getElementById("replaySheepBtn");
     const openXLink = document.getElementById("openXLink");
     const shareNote = document.getElementById("shareNote");
     const previewWrap = document.getElementById("previewWrap");
@@ -1042,12 +1177,119 @@
     let drawCount = 0;
     let lastShakeTime = 0;
     let lastAcc = null;
-    let transformTimer = null;
+    let sequenceTimers = [];
     let needsPermission = false;
     let sensorReady = false;
     let currentFortune = null;
     let currentImageBlob = null;
     let currentPreviewUrl = null;
+
+    function clearSequenceTimers() {
+      for (const id of sequenceTimers) {
+        clearTimeout(id);
+      }
+      sequenceTimers = [];
+    }
+
+    function addTimer(fn, delay) {
+      const id = setTimeout(fn, delay);
+      sequenceTimers.push(id);
+      return id;
+    }
+
+    // SVGで羊を描く（絵文字を使わず可愛いもこもこ羊を大量に走らせる）
+    function createSheepSvg() {
+      return `
+        <svg class="sheep-svg" viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="44" y="58" width="7" height="19" rx="3" fill="#2b2623"/>
+          <rect x="62" y="60" width="7" height="17" rx="3" fill="#2b2623"/>
+          <rect x="76" y="58" width="7" height="19" rx="3" fill="#2b2623"/>
+          <rect x="88" y="60" width="7" height="17" rx="3" fill="#2b2623"/>
+          <ellipse cx="101" cy="40" rx="8" ry="7" fill="#fffdf7" stroke="#2b2623" stroke-width="2.5"/>
+          <circle cx="52" cy="40" r="17" fill="#fffdf7" stroke="#2b2623" stroke-width="2.5"/>
+          <circle cx="70" cy="34" r="19" fill="#fffdf7" stroke="#2b2623" stroke-width="2.5"/>
+          <circle cx="88" cy="41" r="17" fill="#fffdf7" stroke="#2b2623" stroke-width="2.5"/>
+          <circle cx="62" cy="50" r="16" fill="#fffdf7" stroke="#2b2623" stroke-width="2.5"/>
+          <circle cx="81" cy="51" r="16" fill="#fffdf7" stroke="#2b2623" stroke-width="2.5"/>
+          <ellipse cx="69" cy="44" rx="22" ry="13" fill="#fffdf7"/>
+          <ellipse cx="29" cy="41" rx="16" ry="13" fill="#3a332e" stroke="#2b2623" stroke-width="2.5"/>
+          <ellipse cx="42" cy="35" rx="8" ry="4.5" transform="rotate(-25 42 35)" fill="#3a332e" stroke="#2b2623" stroke-width="2"/>
+          <circle cx="23" cy="38" r="2.6" fill="#fffdf7"/>
+          <circle cx="22.3" cy="38" r="1.2" fill="#181818"/>
+          <path d="M18 45 Q22 48 26 45" fill="none" stroke="#fffdf7" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="38" cy="29" r="7" fill="#fffdf7" stroke="#2b2623" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    function runSheepStampede(onComplete) {
+      clearSequenceTimers();
+      sheepOverlay.innerHTML = "";
+      sheepOverlay.classList.add("active");
+      stampedeBanner.classList.remove("visible");
+
+      const calls = ["めー", "めぇー", "めぇ", "めー！", "めぇぇ", "めーめー", "名大！？", "めーっ"];
+      const count = 28;
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < count; i++) {
+        const runner = document.createElement("div");
+        runner.className = "sheep-runner";
+
+        const topPercent = 6 + Math.floor(Math.random() * 76);
+        const widthPx = 74 + Math.floor(Math.random() * 58);
+        const durSec = (1.55 + Math.random() * 1.15).toFixed(2);
+        const delaySec = (i * 0.085 + Math.random() * 0.14).toFixed(2);
+        const label = i === count - 1
+          ? "名大！"
+          : calls[i % calls.length];
+        const isAccent = label === "名大！" || label === "名大！？";
+
+        runner.style.top = `${topPercent}vh`;
+        runner.style.width = `${widthPx}px`;
+        runner.style.zIndex = String(10 + topPercent);
+        runner.style.setProperty("--dur", `${durSec}s`);
+        runner.style.setProperty("--delay", `${delaySec}s`);
+
+        const bubble = document.createElement("div");
+        bubble.className = isAccent ? "sheep-bubble accent" : "sheep-bubble";
+        bubble.textContent = label;
+        runner.appendChild(bubble);
+
+        const wrap = document.createElement("div");
+        wrap.innerHTML = createSheepSvg();
+        runner.appendChild(wrap.firstElementChild);
+
+        frag.appendChild(runner);
+      }
+
+      sheepOverlay.appendChild(frag);
+
+      // 中央テロップ: めー → めーめー → めーめーめー → 名大！
+      const steps = [
+        { delay: 450, text: "めー", sub: "（おや…？ 今年は未年…）" },
+        { delay: 1050, text: "めーめー", sub: "（大群が押し寄せてきた！）" },
+        { delay: 1650, text: "めーめーめー", sub: "（羊の鳴き声は…）" },
+        { delay: 2300, text: "名大！！", sub: "あなたにおすすめの大学は名大！" }
+      ];
+
+      for (const s of steps) {
+        addTimer(() => {
+          stampedeBannerText.textContent = s.text;
+          stampedeBannerSub.textContent = s.sub;
+          stampedeBanner.classList.add("visible");
+        }, s.delay);
+      }
+
+      addTimer(() => {
+        stampedeBanner.classList.remove("visible");
+        sheepOverlay.classList.remove("active");
+        sheepOverlay.innerHTML = "";
+        if (typeof onComplete === "function") {
+          onComplete();
+        }
+      }, 3350);
+    }
 
     function pickFortune() {
       const idx = Math.floor(Math.random() * FORTUNES.length);
@@ -1055,7 +1297,7 @@
     }
 
     function getShareText(item) {
-      return `【2027年 未年 おすすめ大学みくじ】\n${item.num}「${item.rank}」\n${item.verse.replace(/\s+/g, " ")}\n\nめぇー、めぇー、名大！おすすめ大学は名大でした。\n#おすすめ大学みくじ #名大 #未年`;
+      return `【2027年 未年 おすすめ大学みくじ】\n${item.num}「${item.rank}」\n${item.verse.replace(/\s+/g, " ")}\n\nめー、めー、めー、名大！\nあなたにおすすめの大学は名大でした。\n#おすすめ大学みくじ #名大 #未年`;
     }
 
     function buildXIntentUrl(item) {
@@ -1189,7 +1431,7 @@
       ctx.fillStyle = "#b83227";
       ctx.textAlign = "center";
       ctx.font = 'bold 42px "Hiragino Mincho ProN", "Yu Mincho", serif';
-      ctx.fillText("めぇー、めぇー、名大！", W / 2, boxY + 146);
+      ctx.fillText("めー、めー、めー、名大！", W / 2, boxY + 146);
 
       ctx.fillStyle = "#2b2623";
       ctx.font = 'bold 26px "Hiragino Mincho ProN", "Yu Mincho", serif';
@@ -1317,10 +1559,10 @@
       isDrawing = true;
       drawBtn.disabled = true;
 
-      if (transformTimer) {
-        clearTimeout(transformTimer);
-        transformTimer = null;
-      }
+      clearSequenceTimers();
+      sheepOverlay.classList.remove("active");
+      sheepOverlay.innerHTML = "";
+      stampedeBanner.classList.remove("visible");
 
       statusText.textContent = source === "shake"
         ? "振りを感知しました。おみくじを引いています…"
@@ -1328,12 +1570,14 @@
 
       stick.classList.remove("drawn");
       resultCard.classList.remove("visible");
+      universityReveal.classList.remove("visible");
+      uniPhotoWrap.classList.remove("visible");
       shareSection.classList.remove("visible");
       previewWrap.classList.remove("visible");
       boxWrapper.classList.remove("idle");
       boxWrapper.classList.add("shaking");
 
-      setTimeout(() => {
+      addTimer(() => {
         boxWrapper.classList.remove("shaking");
         stick.classList.add("drawn");
 
@@ -1341,6 +1585,7 @@
         currentFortune = item;
         drawCount += 1;
 
+        // 1. まずは「普通のおみくじ」として純粋に表示（名大・羊はまだ隠す）
         fortuneNum.textContent = item.num;
         fortuneRank.textContent = item.rank;
         fortuneRank.className = item.rank === "凶" ? "fortune-rank kyo" : "fortune-rank";
@@ -1354,24 +1599,20 @@
         fLove.textContent = item.love;
         fHealth.textContent = item.health;
 
-        bridgeText.textContent = item.bridge;
-        uniName.className = "uni-name";
-        uniName.textContent = "めぇー、めぇー、";
-        uniSub.textContent = "";
-        uniPhotoWrap.classList.remove("visible");
-
         historyNote.textContent = `通算 ${drawCount} 回目（全50通りのうち ${index + 1} 番）`;
 
         resultCard.classList.add("visible");
         statusText.textContent = "結果が出ました。";
 
-        transformTimer = setTimeout(() => {
-          uniName.classList.add("transforming");
-          setTimeout(async () => {
-            uniName.classList.remove("transforming");
-            uniName.classList.add("final");
-            uniName.textContent = "めぇー、めぇー、名大！";
+        // 2. 約2秒後、大量の羊が「めー」と言いながら横切る！
+        addTimer(() => {
+          statusText.textContent = "おや…… どこからか鳴き声が……";
+          runSheepStampede(async () => {
+            // 3. 羊の大群が走り抜けたあと、「めー、めー、めー、名大！」＋写真＋X共有を表示
+            bridgeText.textContent = item.bridge;
+            uniName.textContent = "めー、めー、めー、名大！";
             uniSub.textContent = "あなたにおすすめの大学は名大（名古屋大学）";
+            universityReveal.classList.add("visible");
             uniPhotoWrap.classList.add("visible");
 
             await prepareShareAssets(item);
@@ -1383,8 +1624,8 @@
             statusText.textContent = sensorReady
               ? "スマホをフリフリすると、もう一度引けます。"
               : "ボタンを押すともう一度引けます。";
-          }, 300);
-        }, 1200);
+          });
+        }, 2000);
       }, 900);
     }
 
@@ -1483,6 +1724,10 @@
     drawBtn.addEventListener("click", onMainButtonClick);
     shareXBtn.addEventListener("click", onShareXClick);
     downloadImgBtn.addEventListener("click", onDownloadClick);
+    replaySheepBtn.addEventListener("click", () => {
+      if (isDrawing) return;
+      runSheepStampede();
+    });
     initShakeSensor();
   </script>
 </body>
