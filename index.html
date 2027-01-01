@@ -3,11 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>2027年 未年 おすすめ大学みくじ</title>
-  <meta property="og:title" content="2027年 未年 おすすめ大学みくじ">
-  <meta property="og:description" content="全50通り。普通のおみくじを引いたら、結局めぇー、めぇー、名大に行き着くおみくじ。">
+  <title>2027年 おすすめ大学みくじ</title>
+  <meta name="description" content="全50通り。スマホを振って引く2027年のおすすめ大学おみくじ。今年のご縁と運勢を占ってみましょう。">
+  <meta property="og:title" content="2027年 おすすめ大学みくじ">
+  <meta property="og:description" content="全50通り。スマホを振って引く2027年のおすすめ大学おみくじ。今年のご縁と運勢を占ってみましょう。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://topofmitsuori.github.io/university-omikuji/">
+  <meta property="og:image" content="https://topofmitsuori.github.io/university-omikuji/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="2027年 おすすめ大学みくじ">
+  <meta property="og:site_name" content="おすすめ大学みくじ">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2027年 おすすめ大学みくじ">
+  <meta name="twitter:description" content="全50通り。スマホを振って引く2027年のおすすめ大学おみくじ。今年のご縁と運勢を占ってみましょう。">
+  <meta name="twitter:image" content="https://topofmitsuori.github.io/university-omikuji/ogp.png">
   <style>
     :root {
       --bg-paper: #f8f3e6;
@@ -686,10 +696,10 @@
       </div>
 
       <div class="share-section" id="shareSection">
-        <button class="btn-x" id="shareXBtn" type="button">画像で X (Twitter) に共有する</button>
+        <button class="btn-x" id="shareXBtn" type="button">画像で X に引用リポストする</button>
         <div class="share-sub-actions">
           <button class="btn-secondary" id="downloadImgBtn" type="button">画像を保存</button>
-          <a class="btn-secondary btn-link" id="openXLink" href="#" target="_blank" rel="noopener noreferrer">Xの投稿画面を開く</a>
+          <a class="btn-secondary btn-link" id="openXLink" href="#" target="_blank" rel="noopener noreferrer">Xで引用リポストを開く</a>
         </div>
         <div class="share-sub-actions">
           <button class="btn-secondary" id="replaySheepBtn" type="button">羊をもう一度走らせる</button>
@@ -715,6 +725,7 @@
 
   <script>
     const SHARE_URL = "https://topofmitsuori.github.io/university-omikuji/";
+    const QUOTE_TWEET_URL = "https://x.com/mi_tomo_11_8/status/2138839199084376468";
 
     // 全50通り（大吉10・中吉10・小吉10・吉10・末吉7・凶3）
     const FORTUNES = [
@@ -1297,13 +1308,13 @@
     }
 
     function getShareText(item) {
-      return `【2027年 未年 おすすめ大学みくじ】\n${item.num}「${item.rank}」\n${item.verse.replace(/\s+/g, " ")}\n\nめー、めー、めー、名大！\nあなたにおすすめの大学は名大でした。\n#おすすめ大学みくじ #名大 #未年`;
+      return `【2027年 おすすめ大学みくじ】\n${item.num}「${item.rank}」\n${item.verse.replace(/\s+/g, " ")}\n\n#おすすめ大学みくじ`;
     }
 
     function buildXIntentUrl(item) {
       const text = encodeURIComponent(getShareText(item));
-      const url = encodeURIComponent(SHARE_URL);
-      return `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+      const quoteUrl = encodeURIComponent(QUOTE_TWEET_URL);
+      return `https://twitter.com/intent/tweet?text=${text}&url=${quoteUrl}`;
     }
 
     // Canvas にテキストを折り返して描画するヘルパー
@@ -1486,10 +1497,10 @@
         currentPreviewUrl = URL.createObjectURL(currentImageBlob);
         sharePreviewImg.src = currentPreviewUrl;
         previewWrap.classList.add("visible");
-        shareNote.textContent = "スマホでは「画像で X (Twitter) に共有する」で画像を添えて投稿できます。PCでは画像を保存して投稿画面に添付してください。";
+        shareNote.textContent = "スマホでは「画像で X に引用リポストする」で画像を添えて投稿できます。PCでは画像を保存して、開いた引用投稿画面に添付してください。";
       } else {
         previewWrap.classList.remove("visible");
-        shareNote.textContent = "画像生成が利用できない環境です。「Xの投稿画面を開く」からテキストで共有できます。";
+        shareNote.textContent = "画像生成が利用できない環境です。「Xで引用リポストを開く」から共有できます。";
       }
       shareSection.classList.add("visible");
     }
@@ -1520,8 +1531,8 @@
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
-              title: "2027年 未年 おすすめ大学みくじ",
-              text: shareText + "\n" + SHARE_URL
+              title: "2027年 おすすめ大学みくじ",
+              text: shareText + "\n" + QUOTE_TWEET_URL
             });
             shareNote.textContent = "共有画面を開きました。";
             return;
@@ -1536,7 +1547,7 @@
       // Web Share API 非対応（PCブラウザ等）: 画像を保存して X 投稿画面を開く
       if (currentImageBlob) {
         downloadBlob(currentImageBlob, fileName);
-        shareNote.textContent = "画像を保存しました。開いた X (Twitter) の投稿画面に保存した画像を添付してください。";
+        shareNote.textContent = "画像を保存しました。開いた X の引用リポスト画面に保存した画像を添付してください。";
       }
       window.open(buildXIntentUrl(currentFortune), "_blank", "noopener,noreferrer");
     }
