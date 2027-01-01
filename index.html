@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>2027年 未年 おすすめ大学みくじ</title>
+  <meta property="og:title" content="2027年 未年 おすすめ大学みくじ">
+  <meta property="og:description" content="全50通り。普通のおみくじを引いたら、結局めぇー、めぇー、名大に行き着くおみくじ。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://topofmitsuori.github.io/university-omikuji/">
   <style>
     :root {
       --bg-paper: #f8f3e6;
@@ -13,8 +17,9 @@
       --vermilion: #b83227;
       --vermilion-dark: #8f2219;
       --gold: #b88b32;
-      --gold-light: #e5c985;
       --border: #d8ccb4;
+      --x-black: #181818;
+      --x-black-hover: #333333;
     }
 
     * {
@@ -24,7 +29,7 @@
 
     body {
       margin: 0;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 48px;
       min-height: 100vh;
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
       color: var(--ink);
@@ -37,12 +42,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
     }
 
     .container {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       text-align: center;
     }
 
@@ -80,7 +84,7 @@
     /* おみくじ箱エリア */
     .stage {
       position: relative;
-      min-height: 220px;
+      min-height: 210px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -188,24 +192,28 @@
       border: 1px solid var(--gold);
     }
 
-    /* 操作ボタン */
+    /* 操作ボタン（初期画面は赤ボタン1つだけ） */
     .controls {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    button {
+    button, .btn-link {
       font-family: inherit;
       cursor: pointer;
       border: none;
       border-radius: 4px;
       letter-spacing: 0.08em;
       transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    button:active {
+    button:active, .btn-link:active {
       transform: scale(0.98);
     }
 
@@ -215,6 +223,7 @@
     }
 
     .btn-primary {
+      width: 100%;
       background: var(--vermilion);
       color: #fffdf7;
       padding: 14px 20px;
@@ -227,13 +236,25 @@
       background: var(--vermilion-dark);
     }
 
+    .btn-x {
+      width: 100%;
+      background: var(--x-black);
+      color: #ffffff;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    .btn-x:hover:not(:disabled) {
+      background: var(--x-black-hover);
+    }
+
     .btn-secondary {
       background: var(--bg-card);
-      color: var(--vermilion);
-      border: 1.5px solid var(--vermilion);
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: bold;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.85rem;
     }
 
     .status-text {
@@ -243,14 +264,14 @@
       margin: 0 0 12px;
     }
 
-    /* 結果カード */
+    /* 結果カード（普通のおみくじ様式） */
     .result-card {
       display: none;
       background: var(--bg-card);
       border: 2px solid var(--vermilion);
       outline: 4px solid var(--bg-card);
       box-shadow: 0 12px 28px rgba(43, 38, 35, 0.15);
-      padding: 22px 18px 20px;
+      padding: 20px 16px 20px;
       margin-top: 8px;
       text-align: center;
       position: relative;
@@ -266,74 +287,101 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .result-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+    .omikuji-top-frame {
+      border-top: 2px solid var(--vermilion);
+      border-bottom: 2px solid var(--vermilion);
+      padding: 10px 8px 12px;
       margin-bottom: 14px;
     }
 
+    .fortune-num {
+      margin: 0;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--ink-muted);
+    }
+
     .fortune-rank {
-      font-size: 2rem;
+      font-size: 2.35rem;
       font-weight: bold;
       color: var(--vermilion);
-      letter-spacing: 0.2em;
-      margin: 0;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      margin: 4px 0 2px;
     }
 
-    .fortune-title {
-      font-size: 0.95rem;
-      color: var(--gold);
-      font-weight: bold;
-      margin: 4px 0 0;
+    .fortune-rank.kyo {
+      color: #3a3a4a;
+    }
+
+    .fortune-verse {
+      margin: 0 0 10px;
+      padding: 10px 8px;
+      background: #faf5e8;
+      border-left: 3px solid var(--gold);
+      border-right: 3px solid var(--gold);
+      font-size: 0.94rem;
+      line-height: 1.7;
       letter-spacing: 0.08em;
+      color: var(--ink);
     }
 
-    .fortune-message {
-      font-size: 0.98rem;
-      line-height: 1.8;
-      margin: 0 0 16px;
+    .fortune-meaning {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      margin: 0 0 14px;
       text-align: left;
     }
 
-    .fortune-details {
-      background: #f5efe1;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
+    .fortune-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       font-size: 0.86rem;
       text-align: left;
-      line-height: 1.7;
       margin-bottom: 16px;
     }
 
-    .fortune-details div {
-      display: flex;
-      gap: 8px;
+    .fortune-table tr + tr td,
+    .fortune-table tr + tr th {
+      border-top: 1px dashed var(--border);
     }
 
-    .detail-label {
+    .fortune-table th {
+      width: 68px;
+      padding: 7px 6px 7px 2px;
       color: var(--vermilion);
       font-weight: bold;
-      min-width: 72px;
+      vertical-align: top;
+      letter-spacing: 0.14em;
     }
 
-    /* オチ（めー大 → 名大） */
+    .fortune-table td {
+      padding: 7px 2px 7px 6px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    /* オチ（未年 -> めぇ -> 名大） */
     .university-reveal {
-      margin-top: 14px;
-      padding: 16px 12px;
+      margin-top: 12px;
+      padding: 14px 12px 12px;
       border: 2px solid var(--gold);
       background: linear-gradient(180deg, #fffaf0, #f7ecd2);
       border-radius: 4px;
     }
 
-    .reveal-lead {
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-      letter-spacing: 0.08em;
-      margin: 0 0 8px;
+    .bridge-text {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--ink);
+      margin: 0 0 10px;
+      text-align: left;
     }
 
     .uni-name-wrap {
-      min-height: 58px;
+      min-height: 52px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -341,33 +389,33 @@
     }
 
     .uni-name {
-      font-size: 1.8rem;
+      font-size: 1.5rem;
       font-weight: bold;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--ink);
       transition: transform 0.35s ease, color 0.35s ease, opacity 0.25s ease;
     }
 
     .uni-name.transforming {
       opacity: 0;
-      transform: scale(0.85);
+      transform: scale(0.88);
     }
 
     .uni-name.final {
       color: var(--vermilion);
-      font-size: 2rem;
+      font-size: 1.55rem;
     }
 
     .uni-sub {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--ink);
       font-weight: bold;
-      margin-top: 6px;
-      min-height: 1.4em;
+      margin-top: 4px;
+      min-height: 1.3em;
     }
 
     .uni-photo-wrap {
-      margin-top: 12px;
+      margin-top: 10px;
       opacity: 0;
       max-height: 0;
       overflow: hidden;
@@ -390,8 +438,8 @@
     }
 
     .photo-credit {
-      margin: 6px 0 0;
-      font-size: 0.68rem;
+      margin: 5px 0 0;
+      font-size: 0.66rem;
       color: var(--ink-muted);
       line-height: 1.4;
       text-align: right;
@@ -402,9 +450,55 @@
       text-decoration: underline;
     }
 
+    /* X (Twitter) 画像共有セクション */
+    .share-section {
+      display: none;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .share-section.visible {
+      display: block;
+    }
+
+    .share-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 8px 0 0;
+      line-height: 1.5;
+    }
+
+    .share-sub-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .share-sub-actions > * {
+      flex: 1;
+    }
+
+    .preview-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .preview-wrap.visible {
+      display: block;
+    }
+
+    .share-preview-img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: block;
+    }
+
     .history-note {
       margin-top: 14px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--ink-muted);
     }
 
@@ -418,7 +512,7 @@
     <header>
       <div class="year-badge">二〇二七年 未年</div>
       <h1>おすすめ大学みくじ</h1>
-      <p class="subtitle" id="subtitleText">スマホを振ってお引きください</p>
+      <p class="subtitle" id="subtitleText">ボタンを押してから、スマホをフリフリ</p>
     </header>
 
     <div class="stage">
@@ -437,24 +531,34 @@
     <p class="status-text" id="statusText">ボタンを押しておみくじを始めましょう。</p>
 
     <section class="result-card" id="resultCard" aria-live="polite">
-      <div class="result-header">
+      <div class="omikuji-top-frame">
+        <p class="fortune-num" id="fortuneNum"></p>
         <p class="fortune-rank" id="fortuneRank"></p>
-        <p class="fortune-title" id="fortuneTitle"></p>
-      </div>
-      <p class="fortune-message" id="fortuneMessage"></p>
-      <div class="fortune-details">
-        <div><span class="detail-label">学業:</span><span id="detailStudy"></span></div>
-        <div><span class="detail-label">ラッキー:</span><span id="detailLucky"></span></div>
       </div>
 
+      <p class="fortune-verse" id="fortuneVerse"></p>
+      <p class="fortune-meaning" id="fortuneMeaning"></p>
+
+      <table class="fortune-table">
+        <tbody>
+          <tr><th>願望</th><td id="fWish"></td></tr>
+          <tr><th>待人</th><td id="fPerson"></td></tr>
+          <tr><th>失物</th><td id="fLost"></td></tr>
+          <tr><th>旅行</th><td id="fTravel"></td></tr>
+          <tr><th>学問</th><td id="fStudy"></td></tr>
+          <tr><th>恋愛</th><td id="fLove"></td></tr>
+          <tr><th>健康</th><td id="fHealth"></td></tr>
+        </tbody>
+      </table>
+
       <div class="university-reveal">
-        <p class="reveal-lead" id="revealLead">それはそうとして今年は未年、羊の鳴き声は…</p>
+        <p class="bridge-text" id="bridgeText"></p>
         <div class="uni-name-wrap">
           <div class="uni-name" id="uniName">めぇー、めぇー、</div>
           <div class="uni-sub" id="uniSub"></div>
         </div>
         <div class="uni-photo-wrap" id="uniPhotoWrap">
-          <img class="uni-photo" src="nagoya-univ.jpg" alt="名古屋大学 東山キャンパス 豊田講堂">
+          <img class="uni-photo" id="uniPhoto" src="nagoya-univ.jpg" alt="名古屋大学 東山キャンパス 豊田講堂">
           <p class="photo-credit">
             名古屋大学 豊田講堂 / Photo by
             <a href="https://commons.wikimedia.org/wiki/File:Nagoya_University_dk4591.jpg" target="_blank" rel="noopener noreferrer">DrKssn</a>
@@ -463,81 +567,439 @@
         </div>
       </div>
 
+      <div class="share-section" id="shareSection">
+        <button class="btn-x" id="shareXBtn" type="button">画像で X (Twitter) に共有する</button>
+        <div class="share-sub-actions">
+          <button class="btn-secondary" id="downloadImgBtn" type="button">画像を保存</button>
+          <a class="btn-secondary btn-link" id="openXLink" href="#" target="_blank" rel="noopener noreferrer">Xの投稿画面を開く</a>
+        </div>
+        <p class="share-note" id="shareNote">おみくじ結果を画像にして共有できます。</p>
+        <div class="preview-wrap" id="previewWrap">
+          <img class="share-preview-img" id="sharePreviewImg" alt="共有用おみくじ画像プレビュー">
+        </div>
+      </div>
+
       <p class="history-note" id="historyNote"></p>
     </section>
   </div>
 
+  <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
+
   <script>
+    const SHARE_URL = "https://topofmitsuori.github.io/university-omikuji/";
+
+    // 全50通り（大吉10・中吉10・小吉10・吉10・末吉7・凶3）
     const FORTUNES = [
+      // --- 大吉 (1〜10) ---
       {
-        rank: "大吉",
-        title: "第一番・群れを導く大吉",
-        message: "今年は一歩踏み出した瞬間から風が吹く一年。迷ったら、静かに紙を噛みしめるように基礎を固めれば道が開けます。",
-        study: "粘り強い暗記が大きな実を結ぶ。",
-        lucky: "もこもこのマフラー"
+        num: "第一番", rank: "大吉",
+        verse: "朝霧の　晴れて広がり　みゆる道　迷わず進め　春はすぐそこ",
+        meaning: "これまで積み重ねた努力が一気に花開く時です。素直な心で新しい挑戦を受け入れると、大きな実りが訪れます。",
+        wish: "思うがままに叶う", person: "早く来る　朗報を携う", lost: "高い所より出る",
+        travel: "東へ行くが吉", study: "大きく飛躍す　自信を持て", love: "誠実に向き合えば成就", health: "快調　朝型生活が吉",
+        bridge: "ところで今年は未年。羊が朝霧の丘で「めぇー、めぇー」と鳴けば、行き先はひとつ。名大がおすすめです。"
       },
       {
-        rank: "大吉",
-        title: "第二番・草原駆ける大吉",
-        message: "広い視野を持つことで思わぬ良縁が訪れます。苦手分野も草原を眺めるように全体像をつかめば、一気に得意へ転じます。",
-        study: "模試の見直しを当日中に終えると吉。",
-        lucky: "緑茶と白い湯呑み"
+        num: "第二番", rank: "大吉",
+        verse: "雪解けの　小川さらさら　流れゆき　やがて大海　渡る舟かな",
+        meaning: "滞っていたことがすっきりと解決します。小さな一歩が大きな世界へつながる素晴らしい運気です。",
+        wish: "遅れながらも確実に叶う", person: "便りありて来る", lost: "水気の近くを見よ",
+        travel: "予定通りで支障なし", study: "基礎が盤石となり実力倍増", love: "自然な会話が縁を結ぶ", health: "水分補給を心がけよ",
+        bridge: "今年の干支は未。羊の鳴き声は「めぇー」、その先に待つ大海のごとき学び舎といえば、やはり名大がおすすめです。"
       },
       {
-        rank: "中吉",
-        title: "第三番・陽だまりの中吉",
-        message: "焦らずとも、日なたで休むようにリズムを整えることで実力が伸びます。周囲のペースに流されず、自分の歩幅を守りましょう。",
-        study: "朝30分の復習が最大の武器。",
-        lucky: "クリーム色のノート"
+        num: "第三番", rank: "大吉",
+        verse: "松が枝に　かかりし光　あたたかく　良き友つどい　笑う門なり",
+        meaning: "周囲の人の助けに恵まれる一年。感謝を言葉にすることで、運気はさらに高く舞い上がります。",
+        wish: "人の助けを得て大願成就", person: "近々会える", lost: "人に聞けばすぐ見つかる",
+        travel: "友と行けば大いに吉", study: "教え合うことで理解が深まる", love: "周囲の後押しあり", health: "おおむね良好",
+        bridge: "未年の福を呼ぶ鳴き声は「めぇー」。良き友と笑い合えるキャンパスとして、今年は名大がおすすめです。"
       },
       {
-        rank: "中吉",
-        title: "第四番・毛並み整う中吉",
-        message: "身の回りの整理整頓が運気上昇の鍵。机の上とノートの余白をきれいに保つと、頭の中の知識も自然と整います。",
-        study: "要点の書き出しが効果絶大。",
-        lucky: "細身のシャープペン"
+        num: "第四番", rank: "大吉",
+        verse: "風立ちて　雲のはるかに　晴れ渡り　志あらたに　歩む道筋",
+        meaning: "視界が開け、自分の進むべき方向がはっきりと見えてきます。思い切った決断が吉を呼びます。",
+        wish: "速やかに整う", person: "期待せぬ時に来る", lost: "引き出しの奥にあり",
+        travel: "遠方ほど実り多し", study: "狙い定めた分野で結果出る", love: "積極的な一言が吉", health: "よく眠りて元気満つ",
+        bridge: "晴れた空に響く未年の声は「めぇー」。高い志を託すなら、めぇーつながりで名大がおすすめです。"
       },
       {
-        rank: "小吉",
-        title: "第五番・一歩ずつの小吉",
-        message: "派手な変化は少なくとも、毎日の積み重ねが確かな土台になります。小さな達成を喜ぶ心が、次の飛躍を呼び込みます。",
-        study: "英単語は声に出して覚えると定着。",
-        lucky: "付箋（黄色）"
+        num: "第五番", rank: "大吉",
+        verse: "白き雲　ゆるりと浮かぶ　青空に　心を澄ませ　光をぞ汲む",
+        meaning: "心が澄みわたり、集中力が冴える時期です。直感を信じて選んだ道が正解になります。",
+        wish: "欲を出さねば叶う", person: "笑顔で来る", lost: "すぐ手元にある",
+        travel: "気晴らしに出ると吉", study: "難問も落ち着けば解ける", love: "穏やかに長続きする", health: "目の休息を取れば万全",
+        bridge: "白き雲も羊毛のごとし。今年は未年、鳴き声は「めぇー」。心が澄む学びの場には名大がおすすめです。"
       },
       {
-        rank: "小吉",
-        title: "第六番・鳴き声響く小吉",
-        message: "自分の考えを言葉にして伝えることで、助けの手が差し伸べられます。分からないことは素直に質問するのが吉。",
-        study: "友人に説明すると理解が深まる。",
-        lucky: "朱色のしおり"
+        num: "第六番", rank: "大吉",
+        verse: "種をまき　待ちたる甲斐の　ありにけり　大輪の花　咲くや今春",
+        meaning: "長い下積みが報われるときです。謙虚な姿勢を忘れなければ、良い評価が自然と集まります。",
+        wish: "思いの外に早く叶う", person: "吉報を持ちて来る", lost: "机の下か鞄の中",
+        travel: "学びある旅となる", study: "これまでの復習が満点へ導く", love: "互いを尊敬し合える", health: "食養生でさらに良好",
+        bridge: "花が咲く春に思い出すのは未年。「めぇー」と鳴く声に導かれて、進路は名大がおすすめです。"
       },
       {
-        rank: "吉",
-        title: "第七番・穏やかな風の吉",
-        message: "落ち着いた心が良い判断を招きます。夜更かしを控えて十分な睡眠をとると、記憶力と集中力がぐっと高まります。",
-        study: "計算問題は丁寧な途中式でミス防止。",
-        lucky: "温かいミルクティー"
+        num: "第七番", rank: "大吉",
+        verse: "明け方の　星なお光る　丘の上　静けさの中に　希望芽吹けり",
+        meaning: "早起きと丁寧な習慣が幸運を呼び込みます。静かな時間を持つことで良い発想が生まれます。",
+        wish: "準備整いし時叶う", person: "少し遅れて来る", lost: "北の隅を探せ",
+        travel: "早立ちすれば快適", study: "朝の一時間が大きな差になる", love: "誠実な便りが心を結ぶ", health: "冷え対策を怠るな",
+        bridge: "朝まだき丘に群れる羊のごとく、今年は未年。「めぇー」と言えば名大、今年は名大がおすすめです。"
       },
       {
-        rank: "吉",
-        title: "第八番・丘の上の吉",
-        message: "少し高いところから見渡すように、長期の計画を立てると吉。一週間の目標を三つに絞ると達成しやすくなります。",
-        study: "過去問は時間を測って取り組む。",
-        lucky: "シンプルな腕時計"
+        num: "第八番", rank: "大吉",
+        verse: "大空を　羽ばたく鳥の　影映す　水面きらめく　新しき年",
+        meaning: "可能性が無限に広がる開運の時です。臆せず広い舞台へ飛び出すと、大きく成長できます。",
+        wish: "思わぬ縁で叶う", person: "遠方より来る", lost: "意外な場所より出る",
+        travel: "乗り物の時間に余裕を", study: "得意科目がさらに伸びる", love: "新しい出会いに恵まる", health: "適度な運動で好調",
+        bridge: "新しき年は未年。羊の鳴き声「めぇー」を合図に、大きく羽ばたく舞台として名大がおすすめです。"
       },
       {
-        rank: "末吉",
-        title: "第九番・芽吹きの末吉",
-        message: "今はまだ土の下で力を蓄える時期。結果がすぐに出なくても、春になれば一気に芽が出ます。信じて続けましょう。",
-        study: "教科書への立ち返りが突破口。",
-        lucky: "白いハンカチ"
+        num: "第九番", rank: "大吉",
+        verse: "灯火の　ゆらぎも収まり　道照らす　正しき歩み　福を招かむ",
+        meaning: "迷いが消え、やるべきことが明確になります。一歩ずつ誠実に進めば必ず報われます。",
+        wish: "望み通りに叶う", person: "約束の刻に来る", lost: "本の間から出る",
+        travel: "計画通りでよし", study: "丁寧な答案作りが大吉", love: "真心が通じる", health: "規則正しさが一番の薬",
+        bridge: "道しるべを尋ねれば、今年は未年。鳴き声「めぇー」が指し示す先、名大がおすすめです。"
       },
       {
-        rank: "末吉",
-        title: "第十番・大器晩成の末吉",
-        message: "後半にかけて尻上がりに運気が上がります。直前期の伸び代は誰よりも大きいので、最後まであきらめないことが大切です。",
-        study: "苦手な単元を一つずつ潰すと吉。",
-        lucky: "木製の定規"
+        num: "第十番", rank: "大吉",
+        verse: "豊かなる　実りを抱え　笑む里に　さらなる恵み　降り注ぐなり",
+        meaning: "努力と運がかみ合い、最良の結果を得やすい時です。得た知識や喜びを周囲に分けるとさらに吉。",
+        wish: "大いに叶う", person: "間もなく現れる", lost: "明るい場所より出る",
+        travel: "実り多き良い旅", study: "自信を持って本番に臨め", love: "末永く幸あり", health: "良好　無理は禁物",
+        bridge: "豊かな年回り、今年は未年。羊が「めぇー」と鳴いたら、もうお分かりですね。名大がおすすめです。"
+      },
+
+      // --- 中吉 (11〜20) ---
+      {
+        num: "第十一番", rank: "中吉",
+        verse: "春の野に　吹く風やさし　急がずも　歩みを止めず　道はひらけり",
+        meaning: "勢いに任せるより、着実なペースを守ることで確実に成果が出ます。焦りは不要です。",
+        wish: "少し待てば叶う", person: "遅れがちに来る", lost: "衣類のポケットにあり",
+        travel: "近場への旅が吉", study: "反復練習が点数に直結", love: "じっくり育むのが吉", health: "疲れを溜めねば良好",
+        bridge: "春の野に響く未年の声は「めぇー」。急がず歩めば行き着く先に、名大がおすすめです。"
+      },
+      {
+        num: "第十二番", rank: "中吉",
+        verse: "雨上がり　虹の橋へと　目を向けて　心新たに　筆を取るかな",
+        meaning: "小さな躓きのあとに好転が待っています。気持ちを切り替えて前を向けば運が開けます。",
+        wish: "工夫すれば叶う", person: "音信あってから来る", lost: "窓辺を見直せ",
+        travel: "雨具を携えよ", study: "間違い直しが最大の近道", love: "素直な謝罪が吉", health: "湯船に浸かると快復",
+        bridge: "虹を眺める未年の羊は「めぇー」と鳴くとか。雨上がりの晴れやかな学び舎に、名大がおすすめです。"
+      },
+      {
+        num: "第十三番", rank: "中吉",
+        verse: "山道を　一歩また一歩　登りゆけ　頂上からの　眺めは近し",
+        meaning: "今は踏ん張りどころですが、着実に前進しています。途中経過を自分で認めてあげましょう。",
+        wish: "努力次第で叶う", person: "遅れるが来る", lost: "低い所を探せ",
+        travel: "足元に気をつけよ", study: "計画表を見直すと効率増", love: "焦らず待つが吉", health: "肩と首をよく休めよ",
+        bridge: "山を歩く未年の鳴き声は「めぇー」。頂上で見渡す未来の先として、名大がおすすめです。"
+      },
+      {
+        num: "第十四番", rank: "中吉",
+        verse: "池の面に　映る月影　静かにて　急ぐ心も　凪ぎて整う",
+        meaning: "落ち着いて周りを見渡すことで、見落としていた好機に気づけます。冷静さが鍵です。",
+        wish: "整い始める　焦るな", person: "静かに便り届く", lost: "水回りに注意して探せ",
+        travel: "一人旅に発見あり", study: "暗記は夜寝る前が吉", love: "聞き役に回ると好転", health: "夜更かしを避けよ",
+        bridge: "静かな夜でも未年ゆえ「めぇー」の声。心を凪いで考えれば、やっぱり名大がおすすめです。"
+      },
+      {
+        num: "第十五番", rank: "中吉",
+        verse: "若葉萌え　木漏れ日揺れる　並木道　良き知恵さずく　人に会うらん",
+        meaning: "先輩や恩師の助言に大切なヒントが隠されています。素直に耳を傾けると大きく伸びます。",
+        wish: "助言に従えば叶う", person: "知人を通じて来る", lost: "忘れた頃に出る",
+        travel: "緑多き場所が吉", study: "質問を惜しまねば向上", love: "共通の話題が縁に", health: "散歩が気分転換に吉",
+        bridge: "並木道でも未年の合言葉は「めぇー」。良き知恵が集うキャンパスとして、名大がおすすめです。"
+      },
+      {
+        num: "第十六番", rank: "中吉",
+        verse: "川岸の　柳の枝も　風受けり　しなやかな心　勝機をぞ呼ぶ",
+        meaning: "頑なにならず柔軟に対応すると、思いがけない良い結果につながります。",
+        wish: "やり方を変えれば叶う", person: "予定より少し早まる", lost: "布の下に隠れている",
+        travel: "日程に余裕を持て", study: "別解を知ると応用力増", love: "寛容さが関係を深む", health: "ストレッチが効果的",
+        bridge: "風を受けて「めぇー」と鳴くのが未年。しなやかに伸びゆく場所として、名大がおすすめです。"
+      },
+      {
+        num: "第十七番", rank: "中吉",
+        verse: "軒先の　風鈴ちりん　涼やかに　乱れし糸も　ほどけゆく時",
+        meaning: "複雑に見えた問題も、一つずつほどけば簡単に整理できます。優先順位を決めましょう。",
+        wish: "順序を守れば叶う", person: "来週以降に来る", lost: "棚の右端を探せ",
+        travel: "涼しい時間帯がよし", study: "一単元ずつ丁寧に潰せ", love: "誤解が解けて近づく", health: "腹八分目を守れ",
+        bridge: "ちりんの代わりに未年は「めぇー」。糸がほどけて見えてくるのは、名大がおすすめです。"
+      },
+      {
+        num: "第十八番", rank: "中吉",
+        verse: "刈り入れを　待つ穂の波に　陽はそそぎ　誠実なる手　福を摘むなり",
+        meaning: "派手さはなくても、誠実な取り組みが確かな信頼と実力を育てます。",
+        wish: "控えめに願えば叶う", person: "誠意ある人来たる", lost: "出たての頃にありし場所",
+        travel: "荷物は軽めが吉", study: "過去問の徹底分析が鍵", love: "言葉より行動で示せ", health: "手洗いうがいを徹底",
+        bridge: "黄金の野辺も今年は未年。鳴き声は「めぇー」、誠実な学び舎なら名大がおすすめです。"
+      },
+      {
+        num: "第十九番", rank: "中吉",
+        verse: "遠山に　かすみ棚引く　昼下がり　ひと息つきて　また歩み出す",
+        meaning: "詰め込みすぎず適度に休むことが、結果的に大きな集中力を生みます。",
+        wish: "急がねば叶う", person: "思いがけぬ便りあり", lost: "座椅子や布団の近く",
+        travel: "温泉など休息の旅吉", study: "小休憩を挟むと効率増", love: "気取らぬ姿が好印象", health: "睡眠の質を高めよ",
+        bridge: "ひと息つけば未年の「めぇー」が聞こえます。休み明けの目標に、名大がおすすめです。"
+      },
+      {
+        num: "第二十番", rank: "中吉",
+        verse: "古き書を　ひもとけば知る　新しき　光さしこむ　学びの庭よ",
+        meaning: "基本に立ち返ることで、新しい発見や打開策が見つかる時です。",
+        wish: "基本を守れば叶う", person: "懐かしい人より便り", lost: "本棚の陰にあり",
+        travel: "歴史ある地が吉", study: "教科書の太字を完璧に", love: "思い出話が距離を縮む", health: "姿勢を正せば快調",
+        bridge: "古き書をひもといても今年は未年。「めぇー」の響きに誘われて、学びの庭は名大がおすすめです。"
+      },
+
+      // --- 小吉 (21〜30) ---
+      {
+        num: "第二十一番", rank: "小吉",
+        verse: "石畳　ひとつひとつに　目を落とす　小さき幸を　拾い集めよ",
+        meaning: "劇的な変化はなくとも、身近なところに小さな喜びが潜んでいます。丁寧な暮らしが吉。",
+        wish: "ささやかなものは叶う", person: "遅いが確かに来る", lost: "玄関の近くを探せ",
+        travel: "散歩程度の外出吉", study: "英単語を毎日十個ずつ", love: "小さな気づかいが効く", health: "足腰を温めよ",
+        bridge: "小さき幸も未年なら「めぇー」。日常の積み重ねの先に、名大がおすすめです。"
+      },
+      {
+        num: "第二十二番", rank: "小吉",
+        verse: "そよ風も　重なればなる　大風と　今日のひと手間　あしたの翼",
+        meaning: "今日のわずかな工夫が、あとから大きな差になります。面倒がらずに進めましょう。",
+        wish: "地道に続ければ叶う", person: "待ち過ぎず連絡せよ", lost: "机の上を片付けよ",
+        travel: "忘れ物に注意", study: "音読すると記憶定着", love: "返事は早めが吉", health: "喉の乾燥に注意",
+        bridge: "羊が一匹、二匹と未年。「めぇー」とひと声、今日のひと手間は名大がおすすめです。"
+      },
+      {
+        num: "第二十三番", rank: "小吉",
+        verse: "夕焼けの　空に一番　星光る　暗きに見ゆる　導きの影",
+        meaning: "少し迷いを感じやすい時ですが、大切な目標を一つに絞れば安心できます。",
+        wish: "的を絞れば叶う", person: "夕方に縁あり", lost: "暗い隙間を見よ",
+        travel: "帰路は早めが吉", study: "苦手単元を一つに絞れ", love: "派手な演出は不要", health: "早寝早起きが吉",
+        bridge: "一番星を見上げつつ未年を思えば「めぇー」。迷ったときの導きは、名大がおすすめです。"
+      },
+      {
+        num: "第二十四番", rank: "小吉",
+        verse: "竹林の　葉音静けく　心研ぐ　節ある歩み　崩れぬ強さ",
+        meaning: "区切りをつけて取り組むと集中が長続きします。メリハリが運気を支えます。",
+        wish: "慌てず進めば叶う", person: "少し先に伸びる", lost: "押入れの手前を見よ",
+        travel: "計画を紙に書き出せ", study: "時間を測る演習が吉", love: "距離感を大切に", health: "胃腸を労われ",
+        bridge: "節目を整えれば今年は未年。鳴き声「めぇー」のリズムに乗って、名大がおすすめです。"
+      },
+      {
+        num: "第二十五番", rank: "小吉",
+        verse: "草むらの　朝露きらり　靴濡らす　足元見ては　着実に往く",
+        meaning: "油断せず細部を確認することで、思わぬミスを防げる時です。",
+        wish: "慎重に構えれば叶う", person: "予定の変更に注意", lost: "床の近くを探せ",
+        travel: "歩きやすい靴で", study: "問題文の読み飛ばし注意", love: "言葉を選びて吉", health: "冷たい飲み物を控えよ",
+        bridge: "草むらを好むのは羊、今年は未年。「めぇー」と確認した先に、名大がおすすめです。"
+      },
+      {
+        num: "第二十六番", rank: "小吉",
+        verse: "湯気立ちし　一服の茶に　息つきて　こわばりし肩　ゆるめよと告ぐ",
+        meaning: "頑張りすぎて少し力が入り気味です。一度深呼吸をしてから取りかかりましょう。",
+        wish: "力を抜けば叶いやすし", person: "連絡を待て", lost: "台所付近を見よ",
+        travel: "ゆとりある行程を", study: "まとめ直しに良い時期", love: "穏やかな笑顔が吉", health: "深呼吸を心がけよ",
+        bridge: "お茶で一息、未年の声は「めぇー」。のびのび学ぶなら、名大がおすすめです。"
+      },
+      {
+        num: "第二十七番", rank: "小吉",
+        verse: "つばめ舞う　軒の影より　空見れば　まだ見ぬ夏も　おだやかならん",
+        meaning: "今は派手な動きより、力を蓄えるのに適した時期です。焦る必要はありません。",
+        wish: "時が来れば叶う", person: "気長に待つべし", lost: "しばらくして出る",
+        travel: "近郊の散策が吉", study: "毎日欠かさぬ習慣作り", love: "焦って答えを求めぬこと", health: "体力を温存せよ",
+        bridge: "夏を待つ未年の合言葉は「めぇー」。力を蓄えたその先に、名大がおすすめです。"
+      },
+      {
+        num: "第二十八番", rank: "小吉",
+        verse: "小石積み　流れを越ゆる　橋となる　人の縁こそ　尊き宝",
+        meaning: "身近な人への親切が、あとで自分への助けとなって戻ってきます。",
+        wish: "誠を尽くせば叶う", person: "思いがけぬ場所にて会う", lost: "誰かが拾いて預かる",
+        travel: "同行者と協力せよ", study: "ノート貸し借りで理解増", love: "感謝を伝えれば吉", health: "散歩で血流を良くせよ",
+        bridge: "小石を積んでも未年は「めぇー」。良き縁を結ぶ場所として、名大がおすすめです。"
+      },
+      {
+        num: "第二十九番", rank: "小吉",
+        verse: "曇り空　晴れ間ひとすじ　差し込むは　迷わぬ心の　しるしなりけり",
+        meaning: "全体が曇って見えても、小さく確実な突破口が見えています。",
+        wish: "一心に願えば叶う", person: "便りの後に来る", lost: "角を曲がりし所を見よ",
+        travel: "天候を事前に確認", study: "計算の途中式を丁寧に", love: "小さな共通点を大切に", health: "天気の変わり目に注意",
+        bridge: "ひとすじの光に「めぇー」と鳴く未年。その光が照らすのは、名大がおすすめです。"
+      },
+      {
+        num: "第三十番", rank: "小吉",
+        verse: "書き損じ　丸めて捨てず　見返せば　次の一筆　冴え渡るなり",
+        meaning: "失敗を責めるより、次への材料にする前向きさが運を開きます。",
+        wish: "やり直しが吉", person: "少し遅れて吉", lost: "紙の束の中にあり",
+        travel: "地図をもう一度見よ", study: "誤答ノートが最強の武器", love: "二度目の誘いに勝機", health: "無理な夜更かし禁物",
+        bridge: "書き直しても今年は未年、鳴き声は「めぇー」。次の一筆に、名大がおすすめです。"
+      },
+
+      // --- 吉 (31〜40) ---
+      {
+        num: "第三十一番", rank: "吉",
+        verse: "凪ぐ海に　帆をば張りつつ　風を待つ　備えあればや　憂いなきなり",
+        meaning: "静かな時期にこそ準備を整えておくと、風が吹いた瞬間に大きく進めます。",
+        wish: "備え次第で叶う", person: "もうすぐ動く", lost: "思い込みの外にあり",
+        travel: "下調べを入念に", study: "参考書は一冊をやり切れ", love: "自分磨きが吉", health: "規則正しい食事を",
+        bridge: "風を待つ未年の羊は「めぇー」。備えの先に待つ港は、名大がおすすめです。"
+      },
+      {
+        num: "第三十二番", rank: "吉",
+        verse: "山あいの　泉は清く　絶ゆるなし　素直な言葉　人を動かす",
+        meaning: "飾らずに自分の思いを伝えることで、周囲からの信頼が厚くなります。",
+        wish: "正直であれば叶う", person: "誠実な便りあり", lost: "洗面所や水辺を見よ",
+        travel: "自然豊かな所が吉", study: "分からない所を正直に聞け", love: "ありのままで好印象", health: "水分をこまめに摂れ",
+        bridge: "清き泉のほとりで未年は「めぇー」。素直に選ぶなら、名大がおすすめです。"
+      },
+      {
+        num: "第三十三番", rank: "吉",
+        verse: "木々の陰　涼みし後に　仰ぎ見る　高き枝には　青葉茂れる",
+        meaning: "一休みして視点を上げると、意外と多くの選択肢があることに気づきます。",
+        wish: "視野を広げれば叶う", person: "少し遠方より来る", lost: "上の棚を探してみよ",
+        travel: "高台からの眺めが吉", study: "長期の計画を立てると吉", love: "焦らず自然体で", health: "背筋を伸ばせば快調",
+        bridge: "高き枝を仰げば未年の「めぇー」。見晴らしの良い学び舎として、名大がおすすめです。"
+      },
+      {
+        num: "第三十四番", rank: "吉",
+        verse: "道端の　名もなき草に　蝶が舞う　気づかぬ所に　福は宿れる",
+        meaning: "当たり前だと思っていた環境や支えの中に、大きな幸運が隠れています。",
+        wish: "身近な人の助けで叶う", person: "意外に近い所にあり", lost: "いつも使う鞄の中",
+        travel: "馴染みの場所が吉", study: "基本問題の取りこぼし防げ", love: "身近な縁を見直せ", health: "軽い体操が吉",
+        bridge: "草をはむのは羊、今年は未年。「めぇー」と気づけば、名大がおすすめです。"
+      },
+      {
+        num: "第三十五番", rank: "吉",
+        verse: "鐘の音　遠く響きて　夕暮れぬ　今日の務めを　静かに終えむ",
+        meaning: "一日一日をきちんと区切って終えることで、明日への気力が湧きます。",
+        wish: "無理をせねば叶う", person: "暮れ頃に連絡あり", lost: "椅子や机の下を見よ",
+        travel: "帰りの時間に余裕を", study: "寝る前の見直し十分間", love: "穏やかな連絡が吉", health: "夜は画面を控えよ",
+        bridge: "夕暮れの鐘にも未年なら「めぇー」。明日の目標に、名大がおすすめです。"
+      },
+      {
+        num: "第三十六番", rank: "吉",
+        verse: "白き紙　定規を当てて　線を引く　整う暮らし　良き運を呼ぶ",
+        meaning: "机の上や一日の予定を整えると、頭の中もすっきりして成果が出ます。",
+        wish: "整理整頓が近道", person: "約束の日時に来る", lost: "片付ければ必ず出る",
+        travel: "持ち物リストを作れ", study: "ノートの余白を広く取れ", love: "約束を守れば進展", health: "換気をしてリフレッシュ",
+        bridge: "白い紙も羊毛も今年は未年。「めぇー」と整えた先に、名大がおすすめです。"
+      },
+      {
+        num: "第三十七番", rank: "吉",
+        verse: "渡り鳥　列を整え　飛ぶ空よ　ひとりの力　仲間と活かせ",
+        meaning: "自分だけで抱え込まず、頼れる人には頼ることが前進の鍵です。",
+        wish: "協力し合えば叶う", person: "複数人で訪れる", lost: "仲間に尋ねよ",
+        travel: "団体行動に吉", study: "勉強会で刺激を受けよ", love: "友人の紹介に縁あり", health: "よく笑いよく眠れ",
+        bridge: "群れをなす羊、今年は未年。鳴き声は「めぇー」、仲間と目指すは名大がおすすめです。"
+      },
+      {
+        num: "第三十八番", rank: "吉",
+        verse: "小春日や　縁側ぽかぽか　猫うとうと　柔らかな心　福を引き寄す",
+        meaning: "とげとげしい気持ちを和らげることで、周囲の空気が明るくなります。",
+        wish: "穏やかに進めば叶う", person: "気さくな人来たる", lost: "日当たりの良い場所",
+        travel: "のんびりした旅吉", study: "好きな科目から始めよ", love: "優しい相槌が吉", health: "日光を浴びると元気に",
+        bridge: "陽だまりの中、未年の合図は「めぇー」。柔らかな心で選ぶなら、名大がおすすめです。"
+      },
+      {
+        num: "第三十九番", rank: "吉",
+        verse: "霜柱　さくさく踏みし　朝の道　寒さの先に　春は確かなり",
+        meaning: "今は少し厳しい環境でも、春に向かっていることは間違いありません。",
+        wish: "春頃には見通し立つ", person: "寒さが和らげば来る", lost: "上着の近くを見よ",
+        travel: "防寒対策を万全に", study: "直前期の粘りが勝ちを呼ぶ", love: "気配りが心を温める", health: "首元を暖めよ",
+        bridge: "寒さを越える未年の毛並み、鳴き声は「めぇー」。春の行き先は、名大がおすすめです。"
+      },
+      {
+        num: "第四十番", rank: "吉",
+        verse: "灯台は　変わらず海を　照らすなり　初心忘るな　夢は消えぬぞ",
+        meaning: "最初の動機を思い出すと、迷いが晴れて再び力が湧き上がります。",
+        wish: "初心に帰れば叶う", person: "誠実に向き合えば来る", lost: "元の場所に戻りて探せ",
+        travel: "見慣れた方角が吉", study: "志望理由を書き出せ", love: "最初の優しさを忘れず", health: "生活リズムを整えよ",
+        bridge: "初心に戻って見れば未年。「めぇー」と灯台のごとく示すは、名大がおすすめです。"
+      },
+
+      // --- 末吉 (41〜47) ---
+      {
+        num: "第四十一番", rank: "末吉",
+        verse: "芽は土の　下に静かに　根を張りぬ　今は焦らず　力を養え",
+        meaning: "結果がまだ見えなくても、水面下で確実に準備は進んでいます。信じて続けましょう。",
+        wish: "後ほど必ず叶う", person: "かなり遅れて来る", lost: "しばらくして出る",
+        travel: "延期しても問題なし", study: "後半に一気に伸びる", love: "今は距離を縮める準備期", health: "疲れを溜めないこと",
+        bridge: "土の下から春を待つ未年。「めぇー」と芽吹いたその先に、名大がおすすめです。"
+      },
+      {
+        num: "第四十二番", rank: "末吉",
+        verse: "遠き道　荷物を減らせば　足軽し　いらぬ迷いを　そっと手放せ",
+        meaning: "抱えすぎている課題や心配事を減らすと、ぐっと前に進みやすくなります。",
+        wish: "一つに絞れば叶う", person: "待ち草臥れぬように", lost: "不用品を整理すれば出る",
+        travel: "最小限の荷物で", study: "やるべき参考書を絞れ", love: "余計な深読みはやめよ", health: "早めの就寝が効く",
+        bridge: "迷いを手放せば今年は未年。鳴き声「めぇー」で身軽に、名大がおすすめです。"
+      },
+      {
+        num: "第四十三番", rank: "末吉",
+        verse: "暮れなずむ　空にもやがて　朝は来る　今日の一歩を　無駄と思うな",
+        meaning: "停滞しているように感じる日も、振り返れば必ず次へつながっています。",
+        wish: "時をかけて叶う", person: "便りの後に現る", lost: "見落としやすい端にあり",
+        travel: "無理な予定は組むな", study: "暗記のやり直しに吉", love: "焦って迫るは禁物", health: "温かい汁物が吉",
+        bridge: "夜明けに響く未年の声は「めぇー」。今日の一歩の先に、名大がおすすめです。"
+      },
+      {
+        num: "第四十四番", rank: "末吉",
+        verse: "細き糸　たぐり寄せれば　道となる　人の話を　よく聞きおけよ",
+        meaning: "自分の考えに固執せず、他人の視点を取り入れることで打開の糸口が見えます。",
+        wish: "相談すれば開ける", person: "助言者と共にある", lost: "思いがけぬ場所より出る",
+        travel: "経験者の話を聞け", study: "先生への質問が突破口", love: "相手の話を先に聞け", health: "食べ過ぎに注意",
+        bridge: "糸といえば羊毛、今年は未年。「めぇー」と耳を傾けたら、名大がおすすめです。"
+      },
+      {
+        num: "第四十五番", rank: "末吉",
+        verse: "川霧は　昼には消えて　風渡る　急ぎて渡れば　足もと危うし",
+        meaning: "今は見通しが立ちにくい時です。少し待ってから判断すると失敗を防げます。",
+        wish: "急ぐべからず", person: "遅れるが心配不要", lost: "見つかるまで時間を要す",
+        travel: "見合わせも一案", study: "ケアレスミスに要注意", love: "返事を急かさぬこと", health: "睡眠不足を避けよ",
+        bridge: "霧が晴れれば未年ゆえ「めぇー」。慌てず選ぶ進路として、名大がおすすめです。"
+      },
+      {
+        num: "第四十六番", rank: "末吉",
+        verse: "古びたる　道しるべでも　正しけれ　基本を忘れず　歩み続けよ",
+        meaning: "近道を探したくなる時期ですが、結局は王道の基礎固めが一番早道です。",
+        wish: "地道な道が最も早し", person: "忘れた頃に連絡あり", lost: "最初に戻って探せ",
+        travel: "定番の経路が安全", study: "教科書読み直しが最強", love: "誠実な態度を守れ", health: "定期的な運動を",
+        bridge: "王道を行く未年の鳴き声は「めぇー」。基礎を活かせる先として、名大がおすすめです。"
+      },
+      {
+        num: "第四十七番", rank: "末吉",
+        verse: "遅咲きの　桜ほどなお　愛おしき　おのが時節を　信じて待てよ",
+        meaning: "周囲と比べる必要はありません。あなたの開花はこれからが本番です。",
+        wish: "後半にかけて上向く", person: "春を越えて来る", lost: "手元に戻る日近し",
+        travel: "先の予定を立てると吉", study: "大器晩成　諦めるな", love: "時間をかけて実る", health: "無理な我慢をせぬこと",
+        bridge: "遅咲きでも今年は未年。「めぇー」と咲くその舞台には、名大がおすすめです。"
+      },
+
+      // --- 凶 (48〜50) ---
+      {
+        num: "第四十八番", rank: "凶",
+        verse: "向かい風　強く吹く日は　身を低く　嵐去りなば　道は乾けり",
+        meaning: "今は無理に動くより、守りを固めて力を温存する時。慎めば難を逃れ、後に転じて吉となります。",
+        wish: "今は叶い難し　時を待て", person: "来ない　連絡を待て", lost: "出にくい　気長に探せ",
+        travel: "見合わせるが吉", study: "油断大敵　基礎からやり直せ", love: "口論を避けて静観せよ", health: "休養を第一にせよ",
+        bridge: "凶が出ても大丈夫、今年は未年。羊の鳴き声は「めぇー」。逆風を追い風に変えるなら、名大がおすすめです。"
+      },
+      {
+        num: "第四十九番", rank: "凶",
+        verse: "雲厚く　星も見えずば　歩み止め　足もと照らす　灯り磨けよ",
+        meaning: "焦って決断すると空回りしやすい時です。まずは身の回りを整え、小さな課題から片付けましょう。",
+        wish: "急ぐほど遠のく", person: "当てにするな", lost: "すぐには戻らず",
+        travel: "控えよ　近場に留めよ", study: "夜更かし厳禁　誤答を復習", love: "誤解に注意　控えめに", health: "冷えと風邪に気をつけよ",
+        bridge: "星が見えぬ夜も未年なら「めぇー」。灯りを磨いて目指す先、転じて大吉を狙うなら名大がおすすめです。"
+      },
+      {
+        num: "第五十番", rank: "凶",
+        verse: "底つけば　あとは昇るを　待つのみぞ　心を据えて　好機を掴め",
+        meaning: "運気の底を打った証です。ここからは上向く余地しかありません。今日を境に生活を立て直しましょう。",
+        wish: "改め直せば後に叶う", person: "期待せず待て", lost: "忘れた頃に出ることも",
+        travel: "急がぬよう注意", study: "今が底　ここからの伸び代大", love: "一度距離を置けば冷静に", health: "まずは十分な睡眠を",
+        bridge: "あとは昇るだけの未年。羊も「めぇー」と応援中。V字回復の進路として、名大がおすすめです。"
       }
     ];
 
@@ -547,15 +1009,33 @@
     const drawBtn = document.getElementById("drawBtn");
     const statusText = document.getElementById("statusText");
     const resultCard = document.getElementById("resultCard");
+
+    const fortuneNum = document.getElementById("fortuneNum");
     const fortuneRank = document.getElementById("fortuneRank");
-    const fortuneTitle = document.getElementById("fortuneTitle");
-    const fortuneMessage = document.getElementById("fortuneMessage");
-    const detailStudy = document.getElementById("detailStudy");
-    const detailLucky = document.getElementById("detailLucky");
-    const revealLead = document.getElementById("revealLead");
+    const fortuneVerse = document.getElementById("fortuneVerse");
+    const fortuneMeaning = document.getElementById("fortuneMeaning");
+    const fWish = document.getElementById("fWish");
+    const fPerson = document.getElementById("fPerson");
+    const fLost = document.getElementById("fLost");
+    const fTravel = document.getElementById("fTravel");
+    const fStudy = document.getElementById("fStudy");
+    const fLove = document.getElementById("fLove");
+    const fHealth = document.getElementById("fHealth");
+
+    const bridgeText = document.getElementById("bridgeText");
     const uniName = document.getElementById("uniName");
     const uniSub = document.getElementById("uniSub");
     const uniPhotoWrap = document.getElementById("uniPhotoWrap");
+    const uniPhoto = document.getElementById("uniPhoto");
+
+    const shareSection = document.getElementById("shareSection");
+    const shareXBtn = document.getElementById("shareXBtn");
+    const downloadImgBtn = document.getElementById("downloadImgBtn");
+    const openXLink = document.getElementById("openXLink");
+    const shareNote = document.getElementById("shareNote");
+    const previewWrap = document.getElementById("previewWrap");
+    const sharePreviewImg = document.getElementById("sharePreviewImg");
+    const shareCanvas = document.getElementById("shareCanvas");
     const historyNote = document.getElementById("historyNote");
 
     let isDrawing = false;
@@ -565,10 +1045,271 @@
     let transformTimer = null;
     let needsPermission = false;
     let sensorReady = false;
+    let currentFortune = null;
+    let currentImageBlob = null;
+    let currentPreviewUrl = null;
 
     function pickFortune() {
       const idx = Math.floor(Math.random() * FORTUNES.length);
       return { item: FORTUNES[idx], index: idx };
+    }
+
+    function getShareText(item) {
+      return `【2027年 未年 おすすめ大学みくじ】\n${item.num}「${item.rank}」\n${item.verse.replace(/\s+/g, " ")}\n\nめぇー、めぇー、名大！おすすめ大学は名大でした。\n#おすすめ大学みくじ #名大 #未年`;
+    }
+
+    function buildXIntentUrl(item) {
+      const text = encodeURIComponent(getShareText(item));
+      const url = encodeURIComponent(SHARE_URL);
+      return `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+    }
+
+    // Canvas にテキストを折り返して描画するヘルパー
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, align) {
+      ctx.textAlign = align || "left";
+      const chars = Array.from(text);
+      let line = "";
+      let curY = y;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+          ctx.fillText(line, x, curY);
+          line = chars[i];
+          curY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.length > 0) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      return curY;
+    }
+
+    // 共有用PNG画像を生成（1080 x 1350）
+    async function generateShareImage(item) {
+      const W = shareCanvas.width;
+      const H = shareCanvas.height;
+      const ctx = shareCanvas.getContext("2d");
+
+      // 和紙背景
+      ctx.fillStyle = "#f8f3e6";
+      ctx.fillRect(0, 0, W, H);
+
+      // 外枠カード
+      const pad = 44;
+      ctx.fillStyle = "#fffdf7";
+      ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+      ctx.strokeStyle = "#b83227";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+      ctx.strokeStyle = "#b88b32";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pad + 14, pad + 14, W - (pad + 14) * 2, H - (pad + 14) * 2);
+
+      // ヘッダー帯
+      ctx.fillStyle = "#b83227";
+      ctx.fillRect(W / 2 - 170, 84, 340, 44);
+      ctx.fillStyle = "#fffdf7";
+      ctx.font = 'bold 24px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      ctx.textAlign = "center";
+      ctx.fillText("二〇二七年 未年 おすすめ大学みくじ", W / 2, 115);
+
+      // 番号・運勢
+      ctx.fillStyle = "#6b6158";
+      ctx.font = '26px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      ctx.fillText(item.num, W / 2, 178);
+
+      ctx.fillStyle = item.rank === "凶" ? "#3a3a4a" : "#b83227";
+      ctx.font = 'bold 88px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      ctx.fillText(item.rank, W / 2, 272);
+
+      // 区切り線
+      ctx.strokeStyle = "#b83227";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(110, 304);
+      ctx.lineTo(W - 110, 304);
+      ctx.stroke();
+
+      // 短歌
+      ctx.fillStyle = "#faf5e8";
+      ctx.fillRect(100, 326, W - 200, 96);
+      ctx.strokeStyle = "#b88b32";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(100, 326, W - 200, 96);
+      ctx.fillStyle = "#2b2623";
+      ctx.font = 'bold 29px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      drawWrappedText(ctx, item.verse.replace(/　/g, " "), W / 2, 370, W - 250, 42, "center");
+
+      // 項目
+      const rows = [
+        ["願望", item.wish],
+        ["待人", item.person],
+        ["失物", item.lost],
+        ["旅行", item.travel],
+        ["学問", item.study],
+        ["恋愛", item.love],
+        ["健康", item.health]
+      ];
+      let y = 468;
+      ctx.font = '26px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      for (const [label, val] of rows) {
+        ctx.fillStyle = "#b83227";
+        ctx.textAlign = "left";
+        ctx.font = 'bold 26px "Hiragino Mincho ProN", "Yu Mincho", serif';
+        ctx.fillText(label, 118, y);
+
+        ctx.fillStyle = "#2b2623";
+        ctx.font = '26px "Hiragino Mincho ProN", "Yu Mincho", serif';
+        ctx.fillText(val, 224, y);
+
+        ctx.strokeStyle = "#d8ccb4";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(114, y + 14);
+        ctx.lineTo(W - 114, y + 14);
+        ctx.stroke();
+        y += 46;
+      }
+
+      // オチボックス
+      const boxY = 796;
+      ctx.fillStyle = "#fff6e0";
+      ctx.fillRect(100, boxY, W - 200, 434);
+      ctx.strokeStyle = "#b88b32";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(100, boxY, W - 200, 434);
+
+      ctx.fillStyle = "#2b2623";
+      ctx.font = '24px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      drawWrappedText(ctx, item.bridge, 130, boxY + 42, W - 260, 34, "left");
+
+      ctx.fillStyle = "#b83227";
+      ctx.textAlign = "center";
+      ctx.font = 'bold 42px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      ctx.fillText("めぇー、めぇー、名大！", W / 2, boxY + 146);
+
+      ctx.fillStyle = "#2b2623";
+      ctx.font = 'bold 26px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      ctx.fillText("あなたにおすすめの大学は 名古屋大学（名大）", W / 2, boxY + 188);
+
+      // 豊田講堂の写真（読み込めた場合のみ描画）
+      if (uniPhoto.complete && uniPhoto.naturalWidth > 0) {
+        try {
+          const imgW = 540;
+          const imgH = Math.round(imgW * (uniPhoto.naturalHeight / uniPhoto.naturalWidth));
+          const maxImgH = 200;
+          const drawH = Math.min(imgH, maxImgH);
+          const drawW = Math.round(drawH * (uniPhoto.naturalWidth / uniPhoto.naturalHeight));
+          const imgX = (W - drawW) / 2;
+          const imgY = boxY + 206;
+          ctx.drawImage(uniPhoto, imgX, imgY, drawW, drawH);
+          ctx.strokeStyle = "#d8ccb4";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(imgX, imgY, drawW, drawH);
+        } catch (err) {
+          // クロスオリジン等で描画できない場合はスキップ
+        }
+      }
+
+      // フッター・クレジット
+      ctx.fillStyle = "#6b6158";
+      ctx.textAlign = "center";
+      ctx.font = '18px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      ctx.fillText("Photo: DrKssn (CC BY-SA 3.0) / topofmitsuori.github.io/university-omikuji/", W / 2, H - 74);
+
+      return new Promise((resolve) => {
+        try {
+          shareCanvas.toBlob((blob) => {
+            resolve(blob);
+          }, "image/png");
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function prepareShareAssets(item) {
+      openXLink.href = buildXIntentUrl(item);
+      currentImageBlob = await generateShareImage(item);
+
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+
+      if (currentImageBlob) {
+        currentPreviewUrl = URL.createObjectURL(currentImageBlob);
+        sharePreviewImg.src = currentPreviewUrl;
+        previewWrap.classList.add("visible");
+        shareNote.textContent = "スマホでは「画像で X (Twitter) に共有する」で画像を添えて投稿できます。PCでは画像を保存して投稿画面に添付してください。";
+      } else {
+        previewWrap.classList.remove("visible");
+        shareNote.textContent = "画像生成が利用できない環境です。「Xの投稿画面を開く」からテキストで共有できます。";
+      }
+      shareSection.classList.add("visible");
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function onShareXClick() {
+      if (!currentFortune) return;
+      if (!currentImageBlob) {
+        currentImageBlob = await generateShareImage(currentFortune);
+      }
+
+      const shareText = getShareText(currentFortune);
+      const fileName = `omikuji-meidai-${drawCount}.png`;
+
+      if (currentImageBlob && navigator.canShare) {
+        try {
+          const file = new File([currentImageBlob], fileName, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "2027年 未年 おすすめ大学みくじ",
+              text: shareText + "\n" + SHARE_URL
+            });
+            shareNote.textContent = "共有画面を開きました。";
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+        }
+      }
+
+      // Web Share API 非対応（PCブラウザ等）: 画像を保存して X 投稿画面を開く
+      if (currentImageBlob) {
+        downloadBlob(currentImageBlob, fileName);
+        shareNote.textContent = "画像を保存しました。開いた X (Twitter) の投稿画面に保存した画像を添付してください。";
+      }
+      window.open(buildXIntentUrl(currentFortune), "_blank", "noopener,noreferrer");
+    }
+
+    async function onDownloadClick() {
+      if (!currentFortune) return;
+      if (!currentImageBlob) {
+        currentImageBlob = await generateShareImage(currentFortune);
+      }
+      if (currentImageBlob) {
+        downloadBlob(currentImageBlob, `omikuji-meidai-${drawCount}.png`);
+        shareNote.textContent = "おみくじ画像を保存しました。";
+      } else {
+        shareNote.textContent = "画像の保存に失敗しました。";
+      }
     }
 
     function drawOmikuji(source) {
@@ -587,6 +1328,8 @@
 
       stick.classList.remove("drawn");
       resultCard.classList.remove("visible");
+      shareSection.classList.remove("visible");
+      previewWrap.classList.remove("visible");
       boxWrapper.classList.remove("idle");
       boxWrapper.classList.add("shaking");
 
@@ -595,36 +1338,44 @@
         stick.classList.add("drawn");
 
         const { item, index } = pickFortune();
+        currentFortune = item;
         drawCount += 1;
 
+        fortuneNum.textContent = item.num;
         fortuneRank.textContent = item.rank;
-        fortuneTitle.textContent = item.title;
-        fortuneMessage.textContent = item.message;
-        detailStudy.textContent = item.study;
-        detailLucky.textContent = item.lucky;
-        historyNote.textContent = `通算 ${drawCount} 回目（全10通りのうち ${index + 1} 番）`;
+        fortuneRank.className = item.rank === "凶" ? "fortune-rank kyo" : "fortune-rank";
+        fortuneVerse.textContent = item.verse;
+        fortuneMeaning.textContent = item.meaning;
+        fWish.textContent = item.wish;
+        fPerson.textContent = item.person;
+        fLost.textContent = item.lost;
+        fTravel.textContent = item.travel;
+        fStudy.textContent = item.study;
+        fLove.textContent = item.love;
+        fHealth.textContent = item.health;
 
-        // 全10通り共通のオチ: 「それはそうとして今年は未年、羊の鳴き声はめぇー、めぇー、名大 / あなたにおすすめの大学は名大！」
-        revealLead.textContent = "それはそうとして今年は未年、羊の鳴き声は";
+        bridgeText.textContent = item.bridge;
         uniName.className = "uni-name";
-        uniName.style.fontSize = "1.45rem";
         uniName.textContent = "めぇー、めぇー、";
         uniSub.textContent = "";
         uniPhotoWrap.classList.remove("visible");
+
+        historyNote.textContent = `通算 ${drawCount} 回目（全50通りのうち ${index + 1} 番）`;
 
         resultCard.classList.add("visible");
         statusText.textContent = "結果が出ました。";
 
         transformTimer = setTimeout(() => {
           uniName.classList.add("transforming");
-          setTimeout(() => {
+          setTimeout(async () => {
             uniName.classList.remove("transforming");
             uniName.classList.add("final");
-            uniName.style.fontSize = "1.55rem";
-            revealLead.textContent = "それはそうとして今年は未年、羊の鳴き声は";
-            uniName.textContent = "めぇー、めぇー、名大";
-            uniSub.textContent = "あなたにおすすめの大学は名大！";
+            uniName.textContent = "めぇー、めぇー、名大！";
+            uniSub.textContent = "あなたにおすすめの大学は名大（名古屋大学）";
             uniPhotoWrap.classList.add("visible");
+
+            await prepareShareAssets(item);
+
             isDrawing = false;
             drawBtn.disabled = false;
             drawBtn.textContent = sensorReady ? "もう一度振る（タップでも可）" : "もう一度振る";
@@ -633,14 +1384,13 @@
               ? "スマホをフリフリすると、もう一度引けます。"
               : "ボタンを押すともう一度引けます。";
           }, 300);
-        }, 1400);
-      }, 950);
+        }, 1200);
+      }, 900);
     }
 
     function handleMotion(event) {
       let triggered = false;
 
-      // 重力なし加速度が取れる場合はそのまま閾値判定
       if (event.acceleration &&
           (event.acceleration.x !== null || event.acceleration.y !== null || event.acceleration.z !== null)) {
         const ax = event.acceleration.x || 0;
@@ -652,7 +1402,6 @@
         }
       }
 
-      // 重力込み加速度の前フレーム差分（軽く振っても反応しやすい）
       const acc = event.accelerationIncludingGravity;
       if (acc) {
         const x = acc.x || 0;
@@ -687,21 +1436,17 @@
       drawBtn.textContent = "おみくじを振る";
 
       if (!mobile || typeof DeviceMotionEvent === "undefined") {
-        // PC版・センサー非対応端末ではクリック操作のみ
         subtitleText.textContent = "下のボタンを押してお引きください";
         statusText.textContent = "PC版: クリックするとおみくじ箱を振ります。";
         return;
       }
 
-      // スマホ版: ボタン1つから振り待ち受けへつなぐ
       subtitleText.textContent = "ボタンを押してから、スマホをフリフリ";
 
       if (typeof DeviceMotionEvent.requestPermission === "function") {
-        // iOS 13+: 赤ボタン1回目のタップで許可を求める
         needsPermission = true;
         statusText.textContent = "「おみくじを振る」を押して、スマホ振りを有効にしてください。";
       } else {
-        // Android など: 開いた時点から振り待ち受けを有効化
         window.addEventListener("devicemotion", handleMotion, true);
         sensorReady = true;
         subtitleText.textContent = "スマホをフリフリしてお引きください";
@@ -736,6 +1481,8 @@
     }
 
     drawBtn.addEventListener("click", onMainButtonClick);
+    shareXBtn.addEventListener("click", onShareXClick);
+    downloadImgBtn.addEventListener("click", onDownloadClick);
     initShakeSensor();
   </script>
 </body>
