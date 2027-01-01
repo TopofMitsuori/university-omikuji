@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2027年 未年 おすすめ大学みくじ</title>
+  <style>
+    :root {
+      --bg-paper: #f8f3e6;
+      --bg-card: #fffdf7;
+      --ink: #2b2623;
+      --ink-muted: #6b6158;
+      --vermilion: #b83227;
+      --vermilion-dark: #8f2219;
+      --gold: #b88b32;
+      --gold-light: #e5c985;
+      --border: #d8ccb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      min-height: 100vh;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(rgba(184, 139, 50, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(184, 50, 39, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    header {
+      margin: 8px 0 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--vermilion);
+    }
+
+    .year-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      color: var(--bg-card);
+      background: var(--vermilion);
+      border-radius: 2px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* おみくじ箱エリア */
+    .stage {
+      position: relative;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 18px;
+    }
+
+    .box-wrapper {
+      position: relative;
+      width: 130px;
+      height: 170px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .box-wrapper.shaking {
+      animation: shakeBox 0.14s ease-in-out infinite;
+    }
+
+    @keyframes shakeBox {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-8px, -4px) rotate(-9deg); }
+      50% { transform: translate(6px, 2px) rotate(7deg); }
+      75% { transform: translate(-6px, -2px) rotate(-6deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .omikuji-stick {
+      position: absolute;
+      bottom: 80px;
+      width: 14px;
+      height: 110px;
+      background: linear-gradient(90deg, #e8d3a2, #f5e6c0, #d4b97e);
+      border: 1px solid #9c824c;
+      border-radius: 3px 3px 0 0;
+      transform: translateY(35px);
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .omikuji-stick::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: var(--vermilion);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .omikuji-stick.drawn {
+      opacity: 1;
+      transform: translateY(-28px);
+    }
+
+    .omikuji-box {
+      position: relative;
+      width: 96px;
+      height: 132px;
+      background: linear-gradient(135deg, #c93b2e, #9e271c);
+      border: 3px solid #6e1a12;
+      border-radius: 6px;
+      box-shadow: 0 10px 20px rgba(43, 38, 35, 0.22);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .omikuji-box::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: -3px;
+      right: -3px;
+      height: 16px;
+      background: #6e1a12;
+      border-radius: 4px;
+    }
+
+    .box-label {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      background: var(--bg-card);
+      color: var(--ink);
+      padding: 8px 5px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 0.25em;
+      border: 1px solid var(--gold);
+    }
+
+    /* 操作ボタン */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      letter-spacing: 0.08em;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--vermilion);
+      color: #fffdf7;
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(184, 50, 39, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--vermilion-dark);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--vermilion);
+      border: 1.5px solid var(--vermilion);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .status-text {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      min-height: 1.4em;
+      margin: 0 0 12px;
+    }
+
+    /* 結果カード */
+    .result-card {
+      display: none;
+      background: var(--bg-card);
+      border: 2px solid var(--vermilion);
+      outline: 4px solid var(--bg-card);
+      box-shadow: 0 12px 28px rgba(43, 38, 35, 0.15);
+      padding: 22px 18px 20px;
+      margin-top: 8px;
+      text-align: center;
+      position: relative;
+      animation: cardIn 0.45s ease;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fortune-rank {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--vermilion);
+      letter-spacing: 0.2em;
+      margin: 0;
+    }
+
+    .fortune-title {
+      font-size: 0.95rem;
+      color: var(--gold);
+      font-weight: bold;
+      margin: 4px 0 0;
+      letter-spacing: 0.08em;
+    }
+
+    .fortune-message {
+      font-size: 0.98rem;
+      line-height: 1.8;
+      margin: 0 0 16px;
+      text-align: left;
+    }
+
+    .fortune-details {
+      background: #f5efe1;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      text-align: left;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .fortune-details div {
+      display: flex;
+      gap: 8px;
+    }
+
+    .detail-label {
+      color: var(--vermilion);
+      font-weight: bold;
+      min-width: 72px;
+    }
+
+    /* オチ（めー大 → 名大） */
+    .university-reveal {
+      margin-top: 14px;
+      padding: 16px 12px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #fffaf0, #f7ecd2);
+      border-radius: 4px;
+    }
+
+    .reveal-lead {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      margin: 0 0 8px;
+    }
+
+    .uni-name-wrap {
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .uni-name {
+      font-size: 1.8rem;
+      font-weight: bold;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+      transition: transform 0.35s ease, color 0.35s ease, opacity 0.25s ease;
+    }
+
+    .uni-name.transforming {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+
+    .uni-name.final {
+      color: var(--vermilion);
+      font-size: 2rem;
+    }
+
+    .uni-sub {
+      font-size: 0.9rem;
+      color: var(--ink);
+      font-weight: bold;
+      margin-top: 6px;
+      min-height: 1.4em;
+    }
+
+    .uni-photo-wrap {
+      margin-top: 12px;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease, max-height 0.6s ease, transform 0.5s ease;
+    }
+
+    .uni-photo-wrap.visible {
+      opacity: 1;
+      max-height: 320px;
+      transform: translateY(0);
+    }
+
+    .uni-photo {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .photo-credit {
+      margin: 6px 0 0;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .photo-credit a {
+      color: var(--ink-muted);
+      text-decoration: underline;
+    }
+
+    .history-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="year-badge">二〇二七年 未年</div>
+      <h1>おすすめ大学みくじ</h1>
+      <p class="subtitle" id="subtitleText">スマホを振ってお引きください</p>
+    </header>
+
+    <div class="stage">
+      <div class="box-wrapper" id="boxWrapper">
+        <div class="omikuji-stick" id="stick"></div>
+        <div class="omikuji-box">
+          <div class="box-label">大学みくじ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" id="drawBtn" type="button">おみくじを引く</button>
+      <button class="btn-secondary hidden" id="sensorBtn" type="button">スマホ振りを許可する</button>
+    </div>
+
+    <p class="status-text" id="statusText">待機中: ボタンを押すか、スマホを振ってください。</p>
+
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <div class="result-header">
+        <p class="fortune-rank" id="fortuneRank"></p>
+        <p class="fortune-title" id="fortuneTitle"></p>
+      </div>
+      <p class="fortune-message" id="fortuneMessage"></p>
+      <div class="fortune-details">
+        <div><span class="detail-label">学業:</span><span id="detailStudy"></span></div>
+        <div><span class="detail-label">ラッキー:</span><span id="detailLucky"></span></div>
+      </div>
+
+      <div class="university-reveal">
+        <p class="reveal-lead" id="revealLead">それはそうとして今年は未年、羊の鳴き声は…</p>
+        <div class="uni-name-wrap">
+          <div class="uni-name" id="uniName">めぇー、めぇー、</div>
+          <div class="uni-sub" id="uniSub"></div>
+        </div>
+        <div class="uni-photo-wrap" id="uniPhotoWrap">
+          <img class="uni-photo" src="nagoya-univ.jpg" alt="名古屋大学 東山キャンパス 豊田講堂">
+          <p class="photo-credit">
+            名古屋大学 豊田講堂 / Photo by
+            <a href="https://commons.wikimedia.org/wiki/File:Nagoya_University_dk4591.jpg" target="_blank" rel="noopener noreferrer">DrKssn</a>
+            (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>)
+          </p>
+        </div>
+      </div>
+
+      <p class="history-note" id="historyNote"></p>
+    </section>
+  </div>
+
+  <script>
+    const FORTUNES = [
+      {
+        rank: "大吉",
+        title: "第一番・群れを導く大吉",
+        message: "今年は一歩踏み出した瞬間から風が吹く一年。迷ったら、静かに紙を噛みしめるように基礎を固めれば道が開けます。",
+        study: "粘り強い暗記が大きな実を結ぶ。",
+        lucky: "もこもこのマフラー"
+      },
+      {
+        rank: "大吉",
+        title: "第二番・草原駆ける大吉",
+        message: "広い視野を持つことで思わぬ良縁が訪れます。苦手分野も草原を眺めるように全体像をつかめば、一気に得意へ転じます。",
+        study: "模試の見直しを当日中に終えると吉。",
+        lucky: "緑茶と白い湯呑み"
+      },
+      {
+        rank: "中吉",
+        title: "第三番・陽だまりの中吉",
+        message: "焦らずとも、日なたで休むようにリズムを整えることで実力が伸びます。周囲のペースに流されず、自分の歩幅を守りましょう。",
+        study: "朝30分の復習が最大の武器。",
+        lucky: "クリーム色のノート"
+      },
+      {
+        rank: "中吉",
+        title: "第四番・毛並み整う中吉",
+        message: "身の回りの整理整頓が運気上昇の鍵。机の上とノートの余白をきれいに保つと、頭の中の知識も自然と整います。",
+        study: "要点の書き出しが効果絶大。",
+        lucky: "細身のシャープペン"
+      },
+      {
+        rank: "小吉",
+        title: "第五番・一歩ずつの小吉",
+        message: "派手な変化は少なくとも、毎日の積み重ねが確かな土台になります。小さな達成を喜ぶ心が、次の飛躍を呼び込みます。",
+        study: "英単語は声に出して覚えると定着。",
+        lucky: "付箋（黄色）"
+      },
+      {
+        rank: "小吉",
+        title: "第六番・鳴き声響く小吉",
+        message: "自分の考えを言葉にして伝えることで、助けの手が差し伸べられます。分からないことは素直に質問するのが吉。",
+        study: "友人に説明すると理解が深まる。",
+        lucky: "朱色のしおり"
+      },
+      {
+        rank: "吉",
+        title: "第七番・穏やかな風の吉",
+        message: "落ち着いた心が良い判断を招きます。夜更かしを控えて十分な睡眠をとると、記憶力と集中力がぐっと高まります。",
+        study: "計算問題は丁寧な途中式でミス防止。",
+        lucky: "温かいミルクティー"
+      },
+      {
+        rank: "吉",
+        title: "第八番・丘の上の吉",
+        message: "少し高いところから見渡すように、長期の計画を立てると吉。一週間の目標を三つに絞ると達成しやすくなります。",
+        study: "過去問は時間を測って取り組む。",
+        lucky: "シンプルな腕時計"
+      },
+      {
+        rank: "末吉",
+        title: "第九番・芽吹きの末吉",
+        message: "今はまだ土の下で力を蓄える時期。結果がすぐに出なくても、春になれば一気に芽が出ます。信じて続けましょう。",
+        study: "教科書への立ち返りが突破口。",
+        lucky: "白いハンカチ"
+      },
+      {
+        rank: "末吉",
+        title: "第十番・大器晩成の末吉",
+        message: "後半にかけて尻上がりに運気が上がります。直前期の伸び代は誰よりも大きいので、最後まであきらめないことが大切です。",
+        study: "苦手な単元を一つずつ潰すと吉。",
+        lucky: "木製の定規"
+      }
+    ];
+
+    const subtitleText = document.getElementById("subtitleText");
+    const boxWrapper = document.getElementById("boxWrapper");
+    const stick = document.getElementById("stick");
+    const drawBtn = document.getElementById("drawBtn");
+    const sensorBtn = document.getElementById("sensorBtn");
+    const statusText = document.getElementById("statusText");
+    const resultCard = document.getElementById("resultCard");
+    const fortuneRank = document.getElementById("fortuneRank");
+    const fortuneTitle = document.getElementById("fortuneTitle");
+    const fortuneMessage = document.getElementById("fortuneMessage");
+    const detailStudy = document.getElementById("detailStudy");
+    const detailLucky = document.getElementById("detailLucky");
+    const revealLead = document.getElementById("revealLead");
+    const uniName = document.getElementById("uniName");
+    const uniSub = document.getElementById("uniSub");
+    const uniPhotoWrap = document.getElementById("uniPhotoWrap");
+    const historyNote = document.getElementById("historyNote");
+
+    let isDrawing = false;
+    let drawCount = 0;
+    let lastShakeTime = 0;
+    let transformTimer = null;
+
+    function pickFortune() {
+      const idx = Math.floor(Math.random() * FORTUNES.length);
+      return { item: FORTUNES[idx], index: idx };
+    }
+
+    function drawOmikuji(source) {
+      if (isDrawing) return;
+      isDrawing = true;
+      drawBtn.disabled = true;
+
+      if (transformTimer) {
+        clearTimeout(transformTimer);
+        transformTimer = null;
+      }
+
+      statusText.textContent = source === "shake"
+        ? "振りを感知しました。おみくじを引いています…"
+        : "おみくじの箱を振っています…";
+
+      stick.classList.remove("drawn");
+      resultCard.classList.remove("visible");
+      boxWrapper.classList.add("shaking");
+
+      setTimeout(() => {
+        boxWrapper.classList.remove("shaking");
+        stick.classList.add("drawn");
+
+        const { item, index } = pickFortune();
+        drawCount += 1;
+
+        fortuneRank.textContent = item.rank;
+        fortuneTitle.textContent = item.title;
+        fortuneMessage.textContent = item.message;
+        detailStudy.textContent = item.study;
+        detailLucky.textContent = item.lucky;
+        historyNote.textContent = `通算 ${drawCount} 回目（全10通りのうち ${index + 1} 番）`;
+
+        // 全10通り共通のオチ: 「それはそうとして今年は未年、羊の鳴き声はめぇー、めぇー、名大 / あなたにおすすめの大学は名大！」
+        revealLead.textContent = "それはそうとして今年は未年、羊の鳴き声は";
+        uniName.className = "uni-name";
+        uniName.style.fontSize = "1.45rem";
+        uniName.textContent = "めぇー、めぇー、";
+        uniSub.textContent = "";
+        uniPhotoWrap.classList.remove("visible");
+
+        resultCard.classList.add("visible");
+        statusText.textContent = "結果が出ました。";
+
+        transformTimer = setTimeout(() => {
+          uniName.classList.add("transforming");
+          setTimeout(() => {
+            uniName.classList.remove("transforming");
+            uniName.classList.add("final");
+            uniName.style.fontSize = "1.55rem";
+            revealLead.textContent = "それはそうとして今年は未年、羊の鳴き声は";
+            uniName.textContent = "めぇー、めぇー、名大";
+            uniSub.textContent = "あなたにおすすめの大学は名大！";
+            uniPhotoWrap.classList.add("visible");
+            isDrawing = false;
+            drawBtn.disabled = false;
+            drawBtn.textContent = "もう一度引く";
+            statusText.textContent = isMobileDevice()
+              ? "スマホを振るか、補助ボタンでもう一度引けます。"
+              : "ボタンでもう一度引けます。";
+          }, 300);
+        }, 1400);
+      }, 950);
+    }
+
+    function handleMotion(event) {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc) return;
+
+      const x = acc.x || 0;
+      const y = acc.y || 0;
+      const z = acc.z || 0;
+      const magnitude = Math.sqrt(x * x + y * y + z * z);
+
+      // 重力加速度(約9.8)を大きく超えたら「振った」と判定
+      if (magnitude > 20) {
+        const now = Date.now();
+        if (now - lastShakeTime > 1800) {
+          lastShakeTime = now;
+          drawOmikuji("shake");
+        }
+      }
+    }
+
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+    }
+
+    function initShakeSensor() {
+      const mobile = isMobileDevice();
+
+      if (!mobile || typeof DeviceMotionEvent === "undefined") {
+        // PC版・センサー非対応端末ではスマホ振りを求めずクリック操作にする
+        subtitleText.textContent = "下のボタンを押してお引きください";
+        statusText.textContent = "PC版: クリックするとおみくじ箱を振ります。";
+        drawBtn.textContent = "おみくじを引く";
+        return;
+      }
+
+      // スマホ版はデフォルトで「スマホ振り」を案内
+      subtitleText.textContent = "スマホを振ってお引きください";
+      drawBtn.className = "btn-secondary";
+      drawBtn.textContent = "ボタンで引く（補助）";
+
+      if (typeof DeviceMotionEvent.requestPermission === "function") {
+        // iOS 13+ はユーザーのタップ操作で許可を求める必要がある
+        sensorBtn.classList.remove("hidden");
+        sensorBtn.textContent = "スマホ振りを有効にする";
+        statusText.textContent = "まず「スマホ振りを有効にする」を押してください。";
+        sensorBtn.addEventListener("click", async () => {
+          try {
+            const state = await DeviceMotionEvent.requestPermission();
+            if (state === "granted") {
+              window.addEventListener("devicemotion", handleMotion, true);
+              sensorBtn.classList.add("hidden");
+              statusText.textContent = "準備完了: スマホを振ってお引きください。";
+            } else {
+              statusText.textContent = "センサーが許可されませんでした。補助ボタンでお引きください。";
+            }
+          } catch (err) {
+            statusText.textContent = "センサーの許可に失敗しました。補助ボタンでお引きください。";
+          }
+        });
+      } else {
+        // Android など
+        window.addEventListener("devicemotion", handleMotion, true);
+        statusText.textContent = "準備完了: スマホを振ってお引きください。";
+      }
+    }
+
+    drawBtn.addEventListener("click", () => drawOmikuji("button"));
+    initShakeSensor();
+  </script>
+</body>
+</html>
