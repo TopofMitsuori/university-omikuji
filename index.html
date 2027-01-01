@@ -98,6 +98,17 @@
       transition: transform 0.2s ease;
     }
 
+    .box-wrapper.idle {
+      animation: idleWobble 2.8s ease-in-out infinite;
+    }
+
+    @keyframes idleWobble {
+      0%, 72%, 100% { transform: rotate(0deg); }
+      78% { transform: rotate(-4deg); }
+      84% { transform: rotate(4deg); }
+      90% { transform: rotate(-2deg); }
+    }
+
     .box-wrapper.shaking {
       animation: shakeBox 0.14s ease-in-out infinite;
     }
@@ -411,7 +422,7 @@
     </header>
 
     <div class="stage">
-      <div class="box-wrapper" id="boxWrapper">
+      <div class="box-wrapper idle" id="boxWrapper">
         <div class="omikuji-stick" id="stick"></div>
         <div class="omikuji-box">
           <div class="box-label">大学みくじ</div>
@@ -420,11 +431,11 @@
     </div>
 
     <div class="controls">
-      <button class="btn-primary" id="drawBtn" type="button">おみくじを引く</button>
-      <button class="btn-secondary hidden" id="sensorBtn" type="button">スマホ振りを許可する</button>
+      <button class="btn-primary hidden" id="sensorBtn" type="button">スマホ振りを有効にする</button>
+      <button class="btn-secondary" id="drawBtn" type="button">振れない場合はボタンで引く</button>
     </div>
 
-    <p class="status-text" id="statusText">待機中: ボタンを押すか、スマホを振ってください。</p>
+    <p class="status-text" id="statusText">待機中: スマホを振ってお引きください。</p>
 
     <section class="result-card" id="resultCard" aria-live="polite">
       <div class="result-header">
@@ -552,6 +563,7 @@
     let isDrawing = false;
     let drawCount = 0;
     let lastShakeTime = 0;
+    let lastAcc = null;
     let transformTimer = null;
 
     function pickFortune() {
@@ -575,6 +587,7 @@
 
       stick.classList.remove("drawn");
       resultCard.classList.remove("visible");
+      boxWrapper.classList.remove("idle");
       boxWrapper.classList.add("shaking");
 
       setTimeout(() => {
@@ -614,9 +627,12 @@
             uniPhotoWrap.classList.add("visible");
             isDrawing = false;
             drawBtn.disabled = false;
-            drawBtn.textContent = "もう一度引く";
+            drawBtn.textContent = isMobileDevice()
+              ? "もう一度振る（ボタンでも可）"
+              : "もう一度引く";
+            boxWrapper.classList.add("idle");
             statusText.textContent = isMobileDevice()
-              ? "スマホを振るか、補助ボタンでもう一度引けます。"
+              ? "スマホを振るともう一度引けます。"
               : "ボタンでもう一度引けます。";
           }, 300);
         }, 1400);
@@ -624,16 +640,36 @@
     }
 
     function handleMotion(event) {
+      let triggered = false;
+
+      // 重力なし加速度が取れる場合はそのまま閾値判定
+      if (event.acceleration &&
+          (event.acceleration.x !== null || event.acceleration.y !== null || event.acceleration.z !== null)) {
+        const ax = event.acceleration.x || 0;
+        const ay = event.acceleration.y || 0;
+        const az = event.acceleration.z || 0;
+        const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+        if (mag > 8) {
+          triggered = true;
+        }
+      }
+
+      // 重力込み加速度の前フレーム差分（軽く振っても反応しやすい）
       const acc = event.accelerationIncludingGravity;
-      if (!acc) return;
+      if (acc) {
+        const x = acc.x || 0;
+        const y = acc.y || 0;
+        const z = acc.z || 0;
+        if (lastAcc) {
+          const delta = Math.abs(x - lastAcc.x) + Math.abs(y - lastAcc.y) + Math.abs(z - lastAcc.z);
+          if (delta > 15) {
+            triggered = true;
+          }
+        }
+        lastAcc = { x, y, z };
+      }
 
-      const x = acc.x || 0;
-      const y = acc.y || 0;
-      const z = acc.z || 0;
-      const magnitude = Math.sqrt(x * x + y * y + z * z);
-
-      // 重力加速度(約9.8)を大きく超えたら「振った」と判定
-      if (magnitude > 20) {
+      if (triggered) {
         const now = Date.now();
         if (now - lastShakeTime > 1800) {
           lastShakeTime = now;
@@ -643,7 +679,7 @@
     }
 
     function isMobileDevice() {
-      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
         (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
     }
 
@@ -654,20 +690,22 @@
         // PC版・センサー非対応端末ではスマホ振りを求めずクリック操作にする
         subtitleText.textContent = "下のボタンを押してお引きください";
         statusText.textContent = "PC版: クリックするとおみくじ箱を振ります。";
-        drawBtn.textContent = "おみくじを引く";
+        drawBtn.className = "btn-primary";
+        drawBtn.textContent = "おみくじを振る";
         return;
       }
 
-      // スマホ版はデフォルトで「スマホ振り」を案内
+      // スマホ版は「振る」をデフォルトの操作にする
       subtitleText.textContent = "スマホを振ってお引きください";
       drawBtn.className = "btn-secondary";
-      drawBtn.textContent = "ボタンで引く（補助）";
+      drawBtn.textContent = "振れない場合はボタンで引く";
 
       if (typeof DeviceMotionEvent.requestPermission === "function") {
-        // iOS 13+ はユーザーのタップ操作で許可を求める必要がある
+        // iOS 13+ はユーザーのタップ操作で許可を求める必要があるため、最優先ボタンとして表示
         sensorBtn.classList.remove("hidden");
+        sensorBtn.className = "btn-primary";
         sensorBtn.textContent = "スマホ振りを有効にする";
-        statusText.textContent = "まず「スマホ振りを有効にする」を押してください。";
+        statusText.textContent = "最初に「スマホ振りを有効にする」を押してください。";
         sensorBtn.addEventListener("click", async () => {
           try {
             const state = await DeviceMotionEvent.requestPermission();
@@ -676,14 +714,14 @@
               sensorBtn.classList.add("hidden");
               statusText.textContent = "準備完了: スマホを振ってお引きください。";
             } else {
-              statusText.textContent = "センサーが許可されませんでした。補助ボタンでお引きください。";
+              statusText.textContent = "センサーが許可されませんでした。下のボタンでお引きください。";
             }
           } catch (err) {
-            statusText.textContent = "センサーの許可に失敗しました。補助ボタンでお引きください。";
+            statusText.textContent = "センサーの許可に失敗しました。下のボタンでお引きください。";
           }
         });
       } else {
-        // Android など
+        // Android などは初期状態でそのまま振り待ち受けを有効化
         window.addEventListener("devicemotion", handleMotion, true);
         statusText.textContent = "準備完了: スマホを振ってお引きください。";
       }
